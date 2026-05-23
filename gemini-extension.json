@@ -1,0 +1,6 @@
+{
+  "name": "autoproject",
+  "description": "Progressive documentation & agent incubator: /autoproject-init, /autoproject-change, /autoproject-update",
+  "version": "1.0.0",
+  "contextFileName": "SKILL.md"
+}

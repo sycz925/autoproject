@@ -1,0 +1,47 @@
+{
+  "name": "autoproject",
+  "version": "1.0.0",
+  "description": "Evolutionary documentation & agent incubator. Starts projects from scratch through 4-stage dialogue, syncs docs and agents on change.",
+  "author": {
+    "name": "Your Name",
+    "email": "your@email.com",
+    "url": "https://github.com/YOUR_USER"
+  },
+  "homepage": "https://github.com/YOUR_USER/YOUR_REPO",
+  "repository": "https://github.com/YOUR_USER/YOUR_REPO",
+  "license": "MIT",
+  "keywords": [
+    "scaffold",
+    "documentation",
+    "agents",
+    "project-init",
+    "incubator",
+    "workflows",
+    "agile"
+  ],
+  "skills": "./SKILL.md",
+  "interface": {
+    "displayName": "Autoproject",
+    "shortDescription": "Dialogue-driven project incubation with auto-generated docs & agents",
+    "longDescription": "Autoproject guides you through 4 stages (business scoping, architecture, feature breakdown, deployment) to turn a rough idea into a fully documented project with AI agent team. Use /autoproject-init for greenfield projects, /autoproject-change for mid-lifecycle sync.",
+    "developerName": "Your Name",
+    "category": "Coding",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "I've got an idea for something I'd like to build.",
+      "Let's add a feature to this project.",
+      "/autoproject-init"
+    ],
+    "websiteURL": "https://github.com/YOUR_USER/YOUR_REPO",
+    "privacyPolicyURL": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+    "termsOfServiceURL": "https://docs.github.com/en/site-policy/github-terms/github-terms-of-service",
+    "brandColor": "#10B981",
+    "composerIcon": "./assets/autoproject-small.svg",
+    "logo": "./assets/app-icon.svg",
+    "screenshots": []
+  }
+}
