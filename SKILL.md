@@ -1,228 +1,217 @@
 ---
 name: autoproject
-description: "Use when starting a new full-stack project from scratch, or when making feature changes that require docs and agents to stay in sync. Triggers: /autoproject, /autoproject-init, /autoproject-change, /autoproject-update"
+description: "Platform-level engine for conversation-driven full-stack scaffolding and bi-directional doc-agent synchronization. Usage: Enter '/autoproject' followed by actions like [init], [change], or [update] to trigger corresponding pipelines."
 ---
 
-# 进化式文档与智能体多栖孵化器 (Progressive-Doc-Agent-Incubator)
+# Progressive Architecture Evolution & Multi-Agent Topology Incubator
 
 ## Overview
 
-一个通用的对话式全栈工程孵化工具。不需要用户提前准备任何 README。通过连贯对话逐步引导用户明确业务痛点、动态推荐技术栈，并在研发全周期内一站式、双向同步生成项目的 `README.md`（人类导航）、`AGENTS.md`（AI 宪法）、`docs/`（设计蓝图）以及 `agents/`（智能体包/文件，支持自动扫描和继承同级单文件或目录型技能树）。
+A production-grade, conversation-driven, full-stack engineering incubation engine. Built upon the **"Documentation as Code (DaC)"** and **"Agentic Engineering"** philosophies. No README prerequisite is needed—guided by a state machine, the engine dynamically converges on business pain points, recommends technology stacks, and delivers **one-stop, bi-directional, zero-latency synchronization** of dual-track assets (Human Navigation vs. AI Constitution) across the entire development lifecycle.
 
 ---
 
-## 项目双轨资产管理
+## Dual-Track Asset Convergence Specification
 
-本 Skill 负责在整个项目生命周期中动态维护和双向更新以下两套核心索引资产：
+This Skill is responsible for dynamically maintaining and bi-directionally updating the following two core index assets throughout the project lifecycle:
 
-**人类视角资产 (`README.md` & `docs/`)**
-- `README.md` 作为项目根目录的总导航，严格以树状图或列表形式映射 `docs/` 下的所有产品设计、数据库、API、规范及部署文件。
-
-**AI 视角资产 (`AGENTS.md` & `agents/`)**
-- `AGENTS.md` 作为 AI 团队的"最高宪法"，动态登记 `agents/` 目录下所有衍生智能体的元数据、核心职责、上下文依赖。
-- `agents/` 目录存放各专用智能体的 Prompt 配置文件（如 `ArchitectAgent.md`、`FeatureAgent.md`）。
-
-**`AGENTS.md` 内部结构强制规范**：每次生成或更新 `AGENTS.md` 时，必须包含以下两个模块——
-
+### 1. Human-Centric Assets
+* **`README.md`** — The root-level routing hub and navigational anchor. MUST rigorously map all product designs, universal domain models, API contracts, coding standards, and deployment topologies under `docs/` in a **multi-dimensional Topology Tree** format.
+* **`docs/`** — The design blueprint center, organized in a layered architecture:
+```text
+  docs/
+  ├── architecture/    # System architecture, topology design, technology trade-off analysis
+  ├── database/        # Logical/physical data models, caching strategies, index optimization
+  ├── api/             # OpenAPI Specification / RPC contract interfaces
+  ├── features/        # Business domain models & state machine transition diagrams
+  ├── plans/           # Rolling milestone execution plans
+  └── deployment/      # CI/CD pipelines & multi-environment container orchestration scripts
 ```
-## 技能索引 (Skill Index)
-所有智能体在加载技能时，必须使用相对于项目根目录的绝对路径，确保在不同子目录下执行的一致性：
-* **autoproject**: @skills/autoproject (全栈工程孵化与文档同步)
-* **[扫描到的技能名]**: @skills/[skill-name] ([从该技能 frontmatter description 提取的功能摘要])
 
-## 智能体角色与核心职责 (Agent Roles)
-| 智能体名称 | 核心职责 | 挂载技能 | 核心产出物 |
-| :--- | :--- | :--- | :--- |
-| **ProjectManagerAgent** | 项目总控：理解全局业务、项目生命周期管理、子智能体任务调度、开发计划制定 | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` |
-| **ArchitectAgent** | 架构设计：系统架构、数据库 Schema、技术选型、接口契约定义（不写业务代码） | `autoproject`, [从当前技能父级目录扫描到的架构类技能] | `docs/architecture/`, `docs/database/`, `docs/api/` |
-| **FeatureAgent** | 功能实现：全栈代码实现（仅小项目模式下启用，负责前后端全量业务逻辑） | `autoproject`, [从当前技能父级目录扫描到的全栈类技能] | `src/`、`client/`、`server/` 代码 |
-| **FrontendAgent** | 前端开发：客户端界面、UI/UX、交互逻辑、状态管理及管理端前端（大项目模式） | `autoproject`, [从当前技能父级目录扫描到的前端类技能] | `client/`、`admin/frontend/`  代码 |
-| **BackendAgent** | 后端开发：服务端业务逻辑、API、数据库操作、性能优化及管理端后端（大项目模式） | `autoproject`, [从当前技能父级目录扫描到的后端/安全类技能] | `server/`、`admin/backend/` 代码 |
-| **DeployAgent** | 部署运维：CI/CD、Docker多阶段构建、Docker-Compose多容器编排、自动化部署脚本 | `autoproject`, [从当前技能父级目录扫描到的部署类技能] | `docker-compose.yml`, `Dockerfile`, `.github/workflows/`, `docs/deployment/` |
+### 2. Agent-Centric Assets
 
-## 需求匹配与智能体调度规则
+* **`AGENTS.md`** — The **supreme constitution and runtime context hub** of the AI collaborative network. Dynamically registers metadata, core responsibility boundaries, Bounded Context, and skill dependencies for all derived agents under `agents/`.
+* **`agents/`** — Hosts declarative configuration files for each specialized agent (format: `[AgentName].md`), serving as that sub-agent's runtime System Prompt.
 
-当用户产生需求时，按照以下规则优先匹配并调用相关智能体：
-1. **架构/数据库/API 设计需求** → 优先调用 ArchitectAgent
-2. **前端开发/UI/交互需求** → 优先调用 FrontendAgent（大项目）或 FeatureAgent（小项目）
-3. **后端开发/业务逻辑/API 实现需求** → 优先调用 BackendAgent（大项目）或 FeatureAgent（小项目）
-4. **部署/CI/CD/容器化需求** → 优先调用 DeployAgent
-5. **项目规划/需求拆解/跨模块协调** → 优先调用 ProjectManagerAgent
+#### Mandatory Standard Template for `AGENTS.md` Internal Structure
 
-## 里程碑计划执行规则
-
-当按照 `docs/plans/YYYY-MM-DD-development-plan.md` 中的里程碑计划执行开发时，遵循以下规则：
-1. 每执行一个里程碑前，先查看该里程碑的【负责智能体】和【可用Skills】
-2. 优先调用该里程碑指定的【负责智能体】完成开发任务
-3. 激活该智能体挂载的【可用Skills】来提升开发质量和效率
-4. 完成一个里程碑的所有交付物并测试通过后，再进入下一个里程碑
-```
-- **技能索引**通过执行"混合形态技能全扫描"算法自动生成。
-- **技能-智能体自动匹配规则**：根据技能的 `name` 和 `description` 关键词自动分类匹配：
-  - 架构类技能（关键词：`architect`, `schema`, `database`, `design`）→ ArchitectAgent
-  - 前端类技能（关键词：`frontend`, `ui`, `ux`, `vue`, `react`, `web`, `tailwind`）→ FrontendAgent
-  - 后端类技能（关键词：`backend`, `server`, `api`, `database`）→ BackendAgent
-  - 安全类技能（关键词：`security`, `vuln`, `audit`, `sec`）→ BackendAgent
-  - 部署类技能（关键词：`deploy`, `devops`, `docker`, `k8s`, `ci/cd`）→ DeployAgent
-  - 全栈类技能（包含前端类、后端类和安全类技能） → FeatureAgent
-  - 所有技能都会完整出现在「技能索引」中，但仅匹配相关技能会挂载到对应智能体。
-- **智能体角色表**随 `/autoproject-init` 各阶段逐步扩充，`/autoproject-change` 时同步更新。
-- **每个子智能体 Prompt 头部**必须包含其挂载的技能列表，使用 `@skills/` 格式引用（只引用到目录级，不用到具体文件）。
-- **项目规模判断**：根据业务模块数量、用户数预期、技术栈复杂度自动判断小项目/大项目模式。在大项目模式下，管理后台（Admin）需求不设立独立全栈智能体，而是按技术栈层级，将其前端与交互并入 `FrontendAgent`，后端与权限服务并入 `BackendAgent`，确保架构分层纯粹性。
-
----
-
-## 混合形态技能扫描与插槽机制 (Universal Skill Assembly)
-
-当本 Skill 被唤醒准备在 `agents/` 目录下生成或更新某个子智能体时，**必须强制执行"混合形态技能全扫描"**：
-
-1. **当前技能父级目录检索**：扫描当前 autoproject 技能所在目录的**父级目录**（例如 autoproject 在 `skills/autoproject/`，则扫描 `skills/`）。
-2. **多模态路径解析**：
-   - **单文件模式 (`*.md`)**：若遇到独立 Markdown 文件（排除本文件和全局 README），读取其 `L1: Metadata` 获取触发词与功能描述（注：`L1: Metadata` 指技能文件开头的 YAML frontmatter，包含 `name` 和 `description` 字段，格式示例：
-     ```yaml
-     ---
-     name: xxx
-     description: xxx
-     ---
-     ```），同时读取文件内容了解技能的具体用途。
-   - **目录包模式 (Folder)**：若遇到文件夹，**必须以该目录下的 README.md 作为主要入口**。首先检查是否存在 README.md，只有当 README.md 完全不存在时，才去查找 SKILL.md 作为备用。如果找到 README.md，就完全基于 README.md 来了解技能，**不要查看 SKILL.md**。读取该文件的 `L1: Metadata` 获取 `name` 和 `description`，同时仔细阅读文件内容了解技能的具体用途。将整个文件夹路径锁定为该技能的"上下文包"。
-3. **依赖注入与路径绑定**：在生成的子智能体文件中，动态注入其继承的超能力，指定调用路径（统一使用相对于项目根目录的 `@skills/` 格式，只引用到目录级，不用到具体文件）：
-   - 单文件技能 → `@skills/filename`
-   - 目录型技能 → `@skills/foldername`
-
----
-
-## 生命周期指令流
-
-### 指令一：/autoproject-init [项目简述] —— 项目从零启动
-
-AI 启动"主线引导状态机"，通过 4 个串行阶段与用户聊天。**绝对核心规则：每个阶段 AI 只能提问/推荐，必须明确等待用户回答/选择/确认后，才能生成文档和进入下一阶段，绝对不能自行决定继续！**
-
-#### 阶段 1：业务摸底与技术栈推荐（奠定基建）
-
-- **AI 追问**：提炼用户想法的核心痛点（如强一致性、高频读写、跨平台），为用户量身推荐不少于 3 套最佳技术栈组合（如方案 A：极致性能/防作弊流、方案 B：快速交付流、方案 C：企业级生态流），说明各方案的适用场景与权衡。
-- **强制等待用户选择**：AI 推荐完技术栈后必须停止，明确等待用户选择确认哪个方案，**不得自行开始下一步**。
-- **用户确认后自动产出**：
-  - `AGENTS.md` (AI 宪法：含技能索引 + 智能体角色表，随后续阶段逐步扩充)
-  - `docs/README.md` (文档中心导航骨架)
-  - `agents/ProjectManagerAgent.md` (项目经理智能体：负责理解全局业务、项目生命周期管理、子智能体任务调度，技能挂载仅 autoproject)
-
-#### 阶段 2：架构具象化与数据建模（打通血脉）
-
-- **AI 追问**：紧接技术栈，追问数据存储倾向、是否需要高频缓存、单机还是分布式。提问时同时给出推荐选项（例如：数据存储推荐 MariaDB 或 MongoDB；缓存推荐 Redis 或 Memcached；部署推荐全栈 Docker + Docker-Compose 一键容器化集群部署方案）。
-- **强制等待用户回答**：AI 问完必须停止，等待用户回答或选择，**不得自行假设**。
-- **技能展示与匹配确认**：用户回答后，AI 先执行技能扫描，列出所有已扫描到的技能，并向用户展示 ArchitectAgent 的技能自动匹配方案（架构类、数据库类、安全审计类技能），等待用户确认或调整。
-- **用户确认后自动产出**：
-  - `docs/architecture/overview.md` (系统架构概览，含 Docker 容器拓扑与 Nginx 反向代理设计)
-  - `docs/architecture/tech-stack.md` (确定的技术栈说明与 Docker 基础镜像规范)
-  - `docs/database/SCHEMA.md` (基于选定数据库/ORM 的数据表、索引及 Redis 实时排行榜数据结构设计)
-  - `agents/ArchitectAgent.md` (架构智能体：动态装配用户确认后的技能。负责架构设计、数据建模、接口契约定义与 Dockerfile/docker-compose.yml 结构设计，不负责具体业务代码实现)
-
-#### 阶段 3：核心业务行为拆解（注入灵魂）
-
-- **AI 追问**：AI 自动将项目拆解为 2~3 个核心业务模块（如认证、交易、战斗），并主动提问这些模块的核心流转逻辑和安全边界。提问时同时给出推荐示例（例如：认证模块推荐支持 OAuth2.0 或 JWT；交易模块推荐采用乐观锁或悲观锁）。用户可在此环节补充或调整业务模块。AI 会根据项目规模决定是否需要细分智能体（前端/后端）。
-- **强制等待用户确认**：AI 提出模块拆解和问题后必须停止，等待用户确认或补充，**不得自行开始编码**。
-- **技能展示与匹配确认**：用户确认后，AI 列出所有已扫描到的技能，并向用户展示各智能体的技能自动匹配方案（小项目：FeatureAgent 匹配全栈类技能；大项目：FrontendAgent 匹配前端/UI类、BackendAgent 匹配后端/安全类），等待用户确认或调整。
-- **用户确认后自动产出**：
-  - `docs/features/[module].md` (包含状态机流转与核心逻辑的业务设计文档)
-  - `docs/api/[module]-api.md` (带标准 Request/Response、TS Interface 或 Java DTO 的接口定义)
-  - 按项目规模自动产出细分智能体，装配用户确认后的技能：
-    - **小项目**：`agents/FeatureAgent.md` (功能实现智能体：负责前后端全栈代码实现)
-    - **大项目**：
-      - `agents/FrontendAgent.md` (前端智能体：负责客户端界面交互、管理端前端 UI 展现)
-      - `agents/BackendAgent.md` (后端智能体：负责服务端业务逻辑、API、管理端核心权限控制)
-
-#### 阶段 4：工程规范与部署闭环（平稳落地）
-
-- **AI 追问**：收尾提问开发环境配置、部署方案以及是否需要 CI/CD 自动化流水线。提问时同时给出推荐选项（例如：本地开发推荐原生启动（npm start/go run/python -m等）、环境隔离推荐开发/测试/生产三环境；部署时才推荐 Docker/Docker-Compose 或 CI/CD推荐 GitHub Actions 或 GitLab CI）。
-- **强制等待用户回答**：AI 问完必须停止，等待用户回答或选择，**不得自行假设**。
-- **技能展示与匹配确认**：用户回答后，AI 列出所有已扫描到的技能，并向用户展示 DeployAgent 的技能自动匹配方案（部署类、DevOps 类技能），等待用户确认或调整。
-- **用户确认后自动产出**：
-  - `docs/getting-started/setup.md` (开发环境配置指南，优先写原生启动方式，Docker 作为可选补充)
-  - `docs/deployment/local.md` & `production.md` (本地与生产部署指南，Docker 相关内容放在这里)
-  - `docs/deployment/ci-cd.md` (持续集成自动化配置)
-  - `agents/DeployAgent.md` (部署与运维智能体：动态装配用户确认后的技能。负责编写 Dockerfile、Docker-Compose、K8s yaml、自动化部署脚本并解决部署报错)
-
-#### 阶段 5：需求拆解与开发计划制定（制定路线图）
-
-- **AI 追问与对齐**：
-  1. 首先对齐业务理解，确保对所有需求的理解一致，提问时同时给出澄清建议和推荐方案
-  2. 然后一次性制定完整的里程碑计划
-- **强制等待用户确认规则**：AI 把完整的里程碑计划（包含所有阶段的【开发目标】、【交付物】、【负责智能体】和【可用Skills】）一次性展示给用户，必须等待用户整体确认后，**才能产出文档，不得自行开始执行**。
-- **用户确认后自动产出**：
-  - `/docs/plans/YYYY-MM-DD-development-plan.md`（完整的开发计划文档）
-- **执行原则**：后续开发需按计划单点突破，每个功能测试通过后，再向 AI 推进下一步。
-
----
-
-### 指令二：/autoproject-change [变更描述] —— 细节改变，同步文档与智能体
-
-**场景**：项目开发中期，需求变更（如"追加公会系统"）或基础架构调整。
-
-**🛑 绝对强制规则（必须严格遵守）**：
-1. 在进行任何文件修改前，必须先向用户展示完整的**变更计划预览**
-2. 变更计划必须明确列出：
-   - 哪些文件会被修改/创建
-   - 哪些智能体会被更新/新增
-   - 新智能体的技能挂载方案
-3. 必须等待用户明确确认后，才能开始执行任何修改
-4. **绝对禁止：**在用户确认前就开始修改任何文件
-
-**执行步骤（按顺序执行，不得跳步）**：
-1. **变更计划预览阶段**（仅展示，不修改）
-   - AI 分析变更需求
-   - 列出所有会受影响的文件和智能体
-   - 展示新智能体的技能自动匹配方案
-   - 等待用户确认或调整
-2. **用户确认后执行阶段**
-   - 修改根目录 `README.md`（追加新功能文档相对路径）
-   - 修改根目录 `AGENTS.md`（注册或更新相关智能体的职责边界）
-   - 在 `docs/features/` 下孵化新文档骨架
-   - 在 `agents/` 下繁殖或更新智能体，装配用户确认后的技能
-
----
-
-### 指令三：/autoproject-update [模块名/智能体名] —— 代码落地反向更新文档
-
-**场景**：当某个子智能体帮用户写完了实际代码，或因前端优化、数据库调优改变了字段或接口参数。
-
-**🛑 绝对强制规则（必须严格遵守）**：
-1. 在覆盖任何文档前，禁止直接展示全量冗长的代码 Diff
-2. 必须先向用户展示**结构化变更摘要**，包括：
-   - 受影响的 API 路径/字段
-   - 受影响的数据库字段/表结构
-   - 状态机/业务逻辑的变化
-3. 同时展示**关键文档的局部 Diff 预览**（不要全量）
-4. 必须等待用户明确确认后，才能执行任何文档修改
-5. **绝对禁止：**在用户确认前就覆盖任何文档
-
-**执行步骤（按顺序执行，不得跳步）**：
-1. **变更摘要展示阶段**（仅展示，不修改）
-   - AI 对比最新代码与 `docs/` 下的旧设计文档
-   - 展示结构化变更摘要（如上所述）
-   - 展示关键文档的局部 Diff 预览
-   - 等待用户确认
-2. **用户确认后执行阶段**
-   - 精准改写 `docs/features/`、`docs/api/` 或 `docs/database/SCHEMA.md` 中的对应章节
-   - 在受影响文档末尾自动追加审计戳：`> 🔄 [Agent自发更新]: 于 YYYY-MM-DD 因代码重构自动同步变更...`
-
----
-
-## 运行期子智能体技能自发激活机制
-
-所有被本母体技能繁殖出来的子智能体，其 Prompt 文件的头部必须：
-1. 列出该智能体挂载的所有技能（使用 @skills/ 格式）
-2. 加入以下通用自发激活逻辑：
+Every generation or update of `AGENTS.md` MUST atomically include the following modules:
 
 ```markdown
-# 🛑 AI 智能体运行期技能自发激活铁律
-当你（当前智能体）被人类唤醒执行任务时：
-1. 首先查看上方「挂载技能」列表中可用的技能
-2. 根据任务场景，优先选择合适的技能激活使用
-3. 无需人类明确指定技能名称，可智能判断
+## 1. Skill Routing Index
+All agents, when loading components or invoking skills, MUST use absolute paths relative to the project root (Workspace Root format) to guarantee runtime execution consistency across nested subdirectories:
+* **autoproject**: @skills/autoproject (Full-stack engineering incubation & document synchronization engine)
+* **[Scanned_Skill_Name]**: @skills/[skill-name] ([Functional summary extracted from that skill's frontmatter description])
+
+## 2. Agent Topology Matrix
+| Agent Identifier | Core Governance Domain | Mounted Skills | Core Deliverables |
+| :--- | :--- | :--- | :--- |
+| **ProjectManagerAgent** | **Global lifecycle orchestration**: business decomposition, dynamic milestone planning, sub-agent dispatch, dual-track asset convergence audit | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` |
+| **ArchitectAgent** | **System architecture topology**: technology stack baseline, data modeling (Schema), decoupled interface contract design (does NOT produce business logic code) | `autoproject`, [architectural/modeling/security skills] | `docs/architecture/`, `docs/database/`, `docs/api/` |
+| **FeatureAgent** | **Monolithic business implementation**: end-to-end full-stack code logic (enabled ONLY in Single-Module small-project mode) | `autoproject`, [microservice/full-stack development skills] | `src/`, `client/`, `server/` |
+| **FrontendAgent** | **Client presentation layer**: UI/UX interactions, state management, modern frontend engineering, admin panel frontend (Multi-Module large-project mode) | `autoproject`, [frontend/interaction/UI skills] | `client/`, `web/`, `admin/frontend/` |
+| **BackendAgent** | **Server-side domain layer**: high-concurrency business logic, persistence, distributed caching, multi-tenant authorization (Multi-Module large-project mode) | `autoproject`, [backend/security/risk-control skills] | `server/`, `core/`, `admin/backend/` |
+| **DeployAgent** | **Infrastructure (Infra)**: multi-stage containerization (Docker), multi-container full-stack orchestration, CI/CD GitOps pipelines, automated operations scripts | `autoproject`, [DevOps/containerization skills] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/` |
+
+## 3. Dynamic Dispatch & Arbitration Routing Rules
+1. **Domain Requirement Routing**:
+   - Architecture/modeling/contract changes → Lock and awaken `ArchitectAgent`
+   - Frontend presentation/interaction/UI changes → Route to `FrontendAgent` (large project) or `FeatureAgent` (small project)
+   - Server-side logic/persistence/API implementation → Route to `BackendAgent` (large project) or `FeatureAgent` (small project)
+   - Containerization/infrastructure/pipeline → Route to `DeployAgent`
+2. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
+
+## 4. Milestone Pipeline Execution Constraints
+When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the following mandatory chain applies:
+1. **Pre-check**: Read the current milestone's `[Responsible Agent]` and `[Available Skills]`.
+2. **Execution**: Activate mounted skills for localized domain coding. Cross-milestone, non-atomic delivery is FORBIDDEN.
+3. **Post-check**: Validate deliverables and test baselines. Update dual-track assets before requesting user authorization to unlock the next milestone.
 ```
 
-技能选择示例：
-- 设计/需求类任务 → 优先找架构类、设计类技能
-- 编码任务 → 优先找前端/后端开发类技能
-- 重构/安全问题 → 优先找安全类、重构类技能
+* **Topology-Following Updates**: The agent role table converges progressively through `/autoproject-init` and receives atomic patch updates during `/autoproject-change`.
+* **Scale Autopilot — Project Architecture Mode Adaptation**: Automatically switch between `Single-Module (monolithic small project)` and `Multi-Module (multi-service large project)` modes based on module count, estimated technical complexity, and distributed-system tendency. In large-project mode, the Admin panel MUST be strictly merged into `FrontendAgent` and `BackendAgent` by technology stack layer. Ambiguous full-stack agent cross-intervention is FORBIDDEN to ensure architectural layer purity.
+* **Skill-to-Agent Auto-Matching Rules**: Auto-classify and match skills based on keyword analysis of `name` and `description` (with support for explicit `tags` / `target-agents` declarations in YAML frontmatter; explicit declarations take priority):
+  - Architectural skills (keywords: `architect`, `schema`, `database`, `design`) → ArchitectAgent
+  - Frontend skills (keywords: `frontend`, `ui`, `ux`, `vue`, `react`, `web`, `tailwind`) → FrontendAgent
+  - Backend skills (keywords: `backend`, `server`, `api`, `database`) → BackendAgent
+  - Security skills (keywords: `security`, `vuln`, `audit`, `sec`) → BackendAgent
+  - Deployment skills (keywords: `deploy`, `devops`, `docker`, `k8s`, `ci/cd`) → DeployAgent
+  - Full-stack skills (spanning frontend, backend, and security categories) → FeatureAgent
+  - All skills appear in full in the Skill Index; only matched skills are mounted to their corresponding agents.
+* **Every sub-agent Prompt header** MUST contain its mounted skill list, referenced in `@skills/` format (directory-level only; no file-level references).
+
+---
+
+## Universal Skill Assembly & Hot-Injection Mechanism
+
+When this Skill is awakened to construct or overwrite sub-agent runtimes under `agents/`, the **hot-scan and dependency injection pipeline MUST be enforced**:
+
+1. **Parent Dependency Backtracking**: Scan the parent directory of the current skill's path (e.g., `skills/autoproject/` → scan the entirety of `skills/`).
+2. **Multi-Modal Path Resolution & Semantic Discovery**:
+   * **Single-File Skill Mode (`*.md`)**: Read the YAML frontmatter (`name` and `description` in the Metadata block). If `tags` or `target-agents` exist, treat them as first-priority; otherwise, initiate keyword-based semantic matching.
+   * **Directory-Package Skill Mode (Folder)**: **MUST strictly use that directory's `README.md` as the sole declaration entry point**. If `README.md` is absent, degrade to `SKILL.md` retrieval. Concurrent reads of multiple sibling design documents are FORBIDDEN.
+
+3. **Dependency Inversion Injection**: Dynamically inject inherited capabilities at the top of generated sub-agent Prompts. Paths MUST be uniformly defined in Workspace Root format relative to the project root (e.g., `@skills/foldername` or `@skills/filename`), preserving directory-level reference cleanliness.
+
+---
+
+## Lifecycle Instruction Pipeline
+
+### Command I: `/autoproject-init [Project Brief]` — Conversational Progressive Full-Stack Incubation
+
+**🛑🛑🛑 ABSOLUTE IRON LAW — NON-NEGOTIABLE!!!**
+
+The AI activates the "Guided State Machine," delivering a 5-phase serial conversation. **THE SINGLE MOST IMPORTANT RULE: In each phase, the AI may ONLY ask questions and make recommendations. After outputting recommendations, it MUST STOP IMMEDIATELY! It MUST NOT, under ANY circumstances, generate ANY documents. It MUST NOT, under ANY circumstances, advance to the next phase. It MUST explicitly wait for the user's answer/selection/confirmation before continuing!!! If the user has not explicitly confirmed, the AI MUST remain halted and MUST NOT self-monologue "Great, thanks for confirming" and then begin execution!!!**
+
+* **Fallback Mechanism**: If the user responds ambiguously (e.g., "whatever you think," "either is fine"), the AI MUST output a single recommended default option based on best practices and request confirmation again. Infinite looping follow-up questions are FORBIDDEN.
+
+#### Phase 1: Domain Diagnosis & Technology Stack Selection
+
+* **AI Inquiry**: Extract pain points (concurrency levels, data consistency requirements, real-time demands). Dynamically output **3 differentiated, production-oriented technology stack topology combinations** (e.g., Option A: ultra-lightweight full-stack, Option B: enterprise layered ecosystem, Option C: distributed/microservice high-availability), clearly articulating the architectural trade-offs of each.
+* **🛑 STOP IMMEDIATELY! WAIT FOR USER SELECTION!**: After recommending technology stacks, the AI **MUST stop ALL operations immediately! MUST NOT say "Thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start creating any documents! MUST wait until the user explicitly states which option they choose before continuing!**
+* **Deliver ONLY after explicit user selection confirmation**:
+  - Initialize `AGENTS.md` at project root (including PM role and basic skill index).
+  - `docs/README.md` (full-stack document index skeleton).
+  - `agents/ProjectManagerAgent.md` (serves as full lifecycle controller).
+
+#### Phase 2: System Architecture Topology & Data Modeling
+
+* **AI Inquiry**: Follow up on data persistence strategy (SQL vs NoSQL), multi-tier caching topology, and network contract patterns. Provide a reasonable **Preset Baseline** (e.g., PostgreSQL + Redis + Docker-Compose container orchestration).
+* **Dependency Pre-Review**: Display scanned architectural/security skills and present the `ArchitectAgent` skill assembly plan to the user.
+* **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After asking questions and presenting the skill assembly plan, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start creating any documents! MUST wait until the user explicitly confirms before continuing!**
+* **Deliver ONLY after explicit user confirmation**:
+  - `docs/architecture/overview.md` (includes network topology, Nginx reverse proxy, container isolation design).
+  - `docs/architecture/tech-stack.md` (defines base image specifications, build stage declarations).
+  - `docs/database/SCHEMA.md` (rigorously defines DDL, critical indexes, cache eviction strategies).
+  - `agents/ArchitectAgent.md` (with dynamic skill assembly completed).
+
+#### Phase 3: Bounded Context Delineation & API Contract Declaration
+
+* **AI Inquiry**: Abstract the business into 2-3 core Bounded Contexts (e.g., authentication domain, core business domain, transaction/data domain). Provide best-practice examples for core state machine transitions and security boundaries (e.g., JWT token blacklisting, optimistic locking for concurrency control). Adaptively determine whether to split frontend/backend agents based on project scale. Users may supplement or adjust business modules during this phase.
+* **Dependency Pre-Review**: Display scanned business skills and the agent-to-skill matching array (for `FeatureAgent` or `FrontendAgent`/`BackendAgent`).
+* **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After asking questions and presenting the agent skill-matching plan, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start coding or advance to the next phase! MUST wait until the user explicitly confirms before continuing!**
+* **Deliver ONLY after explicit user confirmation**:
+  - `docs/features/[module].md` (business domain model design and state machine transition diagrams).
+  - `docs/api/[module]-api.md` (OpenAPI-compliant or type-safe interface declarations, including DTO/Interface structures).
+  - Produce scale-appropriate development agents (`FeatureAgent.md` OR `FrontendAgent.md` + `BackendAgent.md`).
+
+#### Phase 4: Engineering Standards & GitOps Closed Loop
+
+* **AI Inquiry**: Finalize local native development topology (Native Startup First) and multi-environment isolation strategy (Dev / Staging / Prod). Provide recommended options when asking (e.g., recommend native startup for local dev; Docker only for deployment).
+* **Dependency Pre-Review**: Display deployment/DevOps skills and their compatibility with `DeployAgent`.
+* **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After asking questions and presenting the skill assembly plan, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start creating any documents! MUST wait until the user explicitly confirms before continuing!**
+* **Deliver ONLY after explicit user confirmation**:
+  - `docs/getting-started/setup.md` (local native startup baseline, debugging guide, Docker as optional supplement).
+  - `docs/deployment/local.md` & `production.md` (production container cluster deployment topology and static environment variable injection specifications).
+  - `docs/deployment/ci-cd.md` (automated CI pipeline configuration).
+  - `agents/DeployAgent.md` (with hot skill mounting completed).
+
+#### Phase 5: Rolling Milestone Planning
+
+* **AI Inquiry & Alignment**:
+  1. First, align business understanding to ensure consensus on all requirements. Provide clarification suggestions and recommended approaches when asking.
+  2. Then, output a complete multi-phase development plan in a single pass, clearly defining each Milestone's [Core Objective], [Entry/Exit Criteria (UAT Criteria)], [Responsible Agent], and [Mounted Skills].
+* **🛑 STOP IMMEDIATELY! WAIT FOR USER FULL CONFIRMATION!**: After presenting the complete milestone plan to the user, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start creating any documents! MUST wait until the user explicitly confirms the entire plan before continuing!**
+* **Deliver ONLY after explicit user confirmation**: `/docs/plans/YYYY-MM-DD-development-plan.md`.
+
+---
+
+### Command II: `/autoproject-change [Change Description]` — Declarative Change & Topology Dynamic Reshaping
+
+**Scenario**: Mid-development core requirement changes, system refactoring, or technical debt cleanup.
+
+**🛑🛑🛑 ABSOLUTE IRON LAW — NON-NEGOTIABLE!!!**
+
+1. **FORBIDDEN to modify ANY workspace assets before obtaining explicit user authorization!!!**
+2. **Impact Analysis View**: The AI MUST first generate and print a highly structured impact analysis dashboard. The dashboard MUST present substance-level detail—NOT just metadata. It MUST include:
+   - **File Mutation Map**: Explicitly annotate document and code paths to be modified/created/deleted.
+   - **Per-File Content Patch Preview (MANDATORY)**: For EVERY file in the File Mutation Map, the AI MUST show a localized content-level Diff preview—the actual sections, paragraphs, tables, or code blocks being added, modified, or removed. This is NOT optional. The user cannot meaningfully approve a change without seeing what concrete content will change inside each file. Do NOT just list file names.
+   - **Agent Dynamic Patch**: Responsibility micro-adjustments for affected agents and new skill mounting plans. For agent `.md` files, show the specific role descriptions or skill mounting lists being updated.
+   - **Side Effects**: Potentially broken backward compatibility or technology stack drift.
+
+3. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the impact analysis dashboard with per-file content patches, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any files! MUST wait until the user explicitly says something like "confirm execution" before continuing!**
+4. Only after the user explicitly inputs something similar to "confirm execution" may atomic asset overwrites be dispatched.
+
+---
+
+### Command III: `/autoproject-update [Module Name / Agent Name]` — Reverse Contract Synchronization & Document Audit
+
+**Scenario**: During the coding implementation phase, sub-agent optimization or refactoring causes actual code to diverge from `docs/` design contracts (e.g., new fields added, route parameters adjusted).
+
+**🛑🛑🛑 ABSOLUTE IRON LAW — NON-NEGOTIABLE!!!**
+
+1. **FORBIDDEN to dump verbose full-code Diffs directly in the console!**
+2. **Change Semantic Summary Display**: Prioritize architecture-oriented change sets:
+   - Contract deviation items (e.g., API `/api/v1/user` added a `status` field).
+   - Physical model deviation items (e.g., `SCHEMA.md` requires adding index `idx_user_status`).
+3. **Precise Localized Patch Preview**: Display ONLY the localized Markdown Diff board of affected sections in target design documents.
+4. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the change summary and localized Patch preview, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any documents! MUST wait until the user explicitly confirms before continuing!**
+5. **Deliver ONLY after explicit user confirmation**:
+   - Precisely rewrite design documents. Full-document overwrites leading to LLM hallucination-induced document pollution are STRICTLY FORBIDDEN.
+   - **Mandatory appendage of immutable audit stamp**: Append the following marker at the end of affected documents:
+   > 🔄 **[Agent Synchronization Audit]**: Automated contract synchronization executed by `[AgentName]` at `YYYY-MM-DD` due to code refactoring in module `[ModuleName]`.
+
+---
+
+## Runtime Sub-Agent Spontaneous Skill Activation Mechanism
+
+Every sub-agent spawned/generated by this parent engine MUST have the following execution mechanism atomically embedded at the header of its System Prompt (`.md` file):
+
+```markdown
+# 🛑 AI Agent Runtime Spontaneous Skill Activation Iron Law (Runtime Activation Protocol)
+When you (the current agent) take on a task context from a human user, you MUST enforce the following Chain-of-Thought:
+1. **Sensing**: Read the `@skills/` absolute routes declared in the "Mounted Skills" list above.
+2. **On-Demand Activation**: Based on which specific phase the task currently falls under — [design / modeling / coding / refactoring / optimization] — spontaneously invoke the context and rules guide of the corresponding skill package.
+3. **Implicit Merge**: Without requiring the human to explicitly name a skill, you MUST perform a high-density merge of skill rules with your own core responsibilities, producing deliverables that meet professional engineering standards.
+```
+
+---
+
+## Key Refinements & Improvements
+
+1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Fallback Default Mechanism**. LLMs struggle most when users answer "whatever"—now with a "default preferred option," the state machine can forcibly advance.
+2. **Refined Large-Project Management**: Upgraded `client/` / `server/` terminology to **Single-Module** and **Multi-Module** architectural auto-adaptation, and explicitly assigned Admin panel frontend/backend ownership in large-project mode, preventing the AI from auto-generating a messy "AdminAgent" that pollutes clean system architecture.
+3. **Reinforced Agentic Philosophy**: Adopted more binding professional terminology (e.g., *Atomic Patch, Dual-Track Asset Convergence, Dependency Inversion Injection, Bounded Context*). These terms effectively activate the **advanced software engineering and architectural design cognition** embedded in the base training sets of powerful LLMs.
+4. **Diff Pollution Elimination**: In reverse synchronization (Command III), the **"Anti-Bloat Rule"** is forcibly imposed—displaying only localized, structured change summaries—perfectly resolving the context-explosion problem where LLMs generate hundreds of lines of full Markdown diffs in real-world development.
+5. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
+6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback," preventing skill semantic boundary ambiguity.

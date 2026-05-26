@@ -1,36 +1,40 @@
 # Autoproject
 
-Autoproject 是一个进化式文档与智能体多栖孵化器。通过连贯对话引导你从零开始明确业务需求、推荐技术栈，并在项目全周期内自动同步生成人类可读的项目文档和 AI 智能体配置。
+Autoproject is a Progressive Architecture Evolution & Multi-Agent Topology Incubator. Built upon the **"Documentation as Code (DaC)"** and **"Agentic Engineering"** philosophies, it guides you from zero through coherent conversation—clarifying business requirements, recommending technology stacks, and automatically generating and synchronizing human-readable project documentation and AI agent configurations across the entire project lifecycle.
 
 ## Quickstart
 
-为你的编程智能体装上 Autoproject：[Claude Code](#claude-code)、[Codex CLI](#codex-cli)、[Codex App](#codex-app)、[Gemini CLI](#gemini-cli)、[OpenCode](#opencode)、[Cursor](#cursor)、[GitHub Copilot CLI](#github-copilot-cli)。
+Install Autoproject for your coding agent: [Claude Code](#claude-code), [Codex CLI](#codex-cli), [Codex App](#codex-app), [Gemini CLI](#gemini-cli), [OpenCode](#opencode), [Cursor](#cursor), [GitHub Copilot CLI](#github-copilot-cli).
+
+> 中文用户请参阅 [README.zh-CN.md](README.zh-CN.md)
 
 ## How it works
 
-从你启动编程智能体的那一刻起，Autoproject 不会直接跳进去写代码。它会先退一步，通过 5 个串行阶段引导你把想法说清楚：
+From the moment you launch your coding agent, Autoproject does not jump straight into writing code. It steps back and guides you through 5 serial phases to crystallize your ideas:
 
-1. **业务摸底** — 提炼核心痛点，推荐不少于 3 套技术栈方案，说明各方案适用场景与权衡
-2. **架构建模** — 确定数据存储、缓存策略、部署拓扑，产出架构文档和数据库 Schema
-3. **业务拆解** — 将项目拆为 2~3 个核心模块（你可补充或调整），逐个定义流转逻辑和 API 契约
-4. **工程落地** — 配置开发环境（原生启动优先，Docker 作为可选补充），规划部署方案和 CI/CD 流水线
-5. **需求拆解与开发计划** — 对齐业务理解，锁定里程碑计划，制定清晰、循序渐进的开发计划（包含每个阶段的【开发目标】、【交付物】、【负责智能体】和【可用Skills】
+1. **Domain Diagnosis & Technology Stack Selection** — Extract core pain points (concurrency, data consistency, real-time demands). Dynamically output 3 differentiated, production-oriented technology stack topology combinations, articulating the architectural trade-offs of each.
+2. **System Architecture Topology & Data Modeling** — Determine data persistence strategy (SQL vs NoSQL), multi-tier caching topology, and network contract patterns. Produce architecture documents and database Schema.
+3. **Bounded Context Delineation & API Contract Declaration** — Abstract the business into 2–3 core Bounded Contexts, defining transition logic and API contracts for each.
+4. **Engineering Standards & GitOps Closed Loop** — Configure local native development topology (Native Startup First) and multi-environment isolation (Dev / Staging / Prod). Plan deployment and CI/CD pipelines.
+5. **Rolling Milestone Planning** — Output a complete multi-phase development plan in a single pass, clearly defining each Milestone's [Core Objective], [Entry/Exit Criteria (UAT Criteria)], [Responsible Agent], and [Mounted Skills].
 
-每个阶段聊完后，Autoproject 在后台自动产出对应的文档和智能体配置。你只需要回答问题，文档和 AI 团队就同步就绪了。
+After each phase, Autoproject automatically produces the corresponding documents and agent configurations. You just answer questions—the docs and AI team are ready in sync.
 
-项目进入中期后，使用 `/autoproject-change` 即可在需求变更时自动同步 `README.md`、`AGENTS.md`、设计文档和智能体配置，确保人类导航和 AI 宪法永远一致。
+**Fallback Mechanism**: If you respond ambiguously (e.g., "whatever you think," "either is fine"), the AI outputs a single recommended default option based on best practices and requests confirmation again—no infinite looping.
+
+Mid-project, use `/autoproject-change` to automatically synchronize `README.md`, `AGENTS.md`, design documents, and agent configurations when requirements change, ensuring the human navigation and AI constitution are always aligned.
 
 ## Installation
 
 ### Claude Code
 
-通过 Claude 官方插件市场安装：
+Install via the Claude official plugin marketplace:
 
 ```
-/plugin install autoproject@https://github.com/YOUR_USER/YOUR_REPO
+/plugin install autoproject@https://github.com/sycz925/autoproject
 ```
 
-或手动将 skill 放入 Claude Code 的 skills 目录：
+Or manually place the skill in Claude Code's skills directory:
 
 ```bash
 mkdir -p ~/.claude/skills/autoproject
@@ -39,14 +43,14 @@ cp SKILL.md ~/.claude/skills/autoproject/
 
 ### Codex CLI
 
-通过 Codex 插件市场安装：
+Install via Codex plugin marketplace:
 
 ```
 /plugins
 ```
-搜索 `autoproject`，选择 Install。
+Search for `autoproject`, select Install.
 
-或手动复制：
+Or copy manually:
 
 ```bash
 mkdir -p ~/.agents/skills/autoproject
@@ -55,114 +59,197 @@ cp SKILL.md ~/.agents/skills/autoproject/
 
 ### Codex App
 
-在 Codex App 中点击 Plugins → 搜索 `autoproject` → 点击 `+` 安装。
+In Codex App: Plugins → search `autoproject` → click `+` to install.
 
 ### Gemini CLI
 
 ```bash
-gemini extensions install https://github.com/YOUR_USER/YOUR_REPO
+gemini extensions install https://github.com/sycz925/autoproject
 ```
-更新：
+Update:
 ```bash
 gemini extensions update autoproject
 ```
 
 ### OpenCode
 
-在 `opencode.json` 中添加插件：
+Add the plugin in `opencode.json`:
 
 ```json
 {
-  "plugin": ["autoproject@git+https://github.com/YOUR_USER/YOUR_REPO.git"]
+  "plugin": ["autoproject@git+https://github.com/sycz925/autoproject.git"]
 }
 ```
 
-首次安装请参考 [.opencode/INSTALL.md](.opencode/INSTALL.md)。
+Refer to [.opencode/INSTALL.md](.opencode/INSTALL.md) for first-time setup.
 
 ### Cursor
 
-在 Cursor Agent 聊天中：
+In Cursor Agent chat:
 
 ```
 /add-plugin autoproject
 ```
 
-或在插件市场搜索 `autoproject`。
+Or search for `autoproject` in the plugin marketplace.
 
 ### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add YOUR_USER/YOUR_REPO-marketplace
+copilot plugin marketplace add sycz925/autoproject-marketplace
 copilot plugin install autoproject@autoproject-marketplace
 ```
 
 ## The Basic Workflow
 
-### 1. `/autoproject` 智能路由
+### 1. `/autoproject` Intelligent Routing
 
-根据项目状态自动判断：空项目走 init，已有项目走 change。一个命令入口覆盖全生命周期。
+Automatically determines project state: empty projects follow init, existing projects follow change. One command entry covers the entire lifecycle.
 
-### 2. `/autoproject-init` 项目从零启动
+### 2. `/autoproject-init` Project from Zero
 
-五阶段渐进式孵化，AI 负责带节奏，每阶段一问一答：
+Five-phase progressive incubation, AI-driven cadence. **🛑 ABSOLUTE IRON LAW: In each phase, the AI may ONLY ask questions and make recommendations. After outputting recommendations, it MUST STOP IMMEDIATELY! It MUST NOT generate any documents. It MUST NOT advance to the next phase. It MUST explicitly wait for the user's answer/selection/confirmation before continuing!!!**
 
-| 阶段 | 对话主题 | 自动化产出 |
+| Phase | Topic | Automated Deliverables |
 | :--- | :--- | :--- |
-| 阶段 1 | 业务痛点、技术栈选择 | `AGENTS.md`、`docs/README.md`、`agents/ProjectManagerAgent.md` |
-| 阶段 2 | 数据存储、缓存、拓扑 | `docs/architecture/`、`docs/database/SCHEMA.md`、`agents/ArchitectAgent.md` |
-| 阶段 3 | 核心模块、API 契约 | `docs/features/`、`docs/api/`、`agents/FeatureAgent.md`（小项目）或 `agents/FrontendAgent.md`+`agents/BackendAgent.md`（大项目） |
-| 阶段 4 | 打包、环境、CI/CD | `docs/deployment/`、`docs/getting-started/`、`agents/DeployAgent.md` |
-| 阶段 5 | 对齐业务理解、锁定里程碑、制定开发计划 | `docs/plans/YYYY-MM-DD-development-plan.md`（每个阶段包含【开发目标】、【交付物】、【负责智能体】和【可用Skills】） |
+| Phase 1 | Business pain points, tech stack selection | `AGENTS.md` (with PM role & basic skill index), `docs/README.md` (document index skeleton), `agents/ProjectManagerAgent.md` (lifecycle controller) |
+| Phase 2 | Data storage, caching, topology | `docs/architecture/overview.md` (network topology, Nginx reverse proxy, container isolation), `docs/architecture/tech-stack.md`, `docs/database/SCHEMA.md` (DDL, indexes, cache eviction), `agents/ArchitectAgent.md` (dynamic skill assembly) |
+| Phase 3 | Core modules, API contracts | `docs/features/[module].md` (domain model & state machine diagrams), `docs/api/[module]-api.md` (OpenAPI-compliant), `agents/FeatureAgent.md` (small) or `agents/FrontendAgent.md`+`agents/BackendAgent.md` (large) |
+| Phase 4 | Packaging, environments, CI/CD | `docs/getting-started/setup.md` (native startup baseline), `docs/deployment/local.md` & `production.md`, `docs/deployment/ci-cd.md`, `agents/DeployAgent.md` (hot skill mounting) |
+| Phase 5 | Align business understanding, lock milestones, produce development plan | `docs/plans/YYYY-MM-DD-development-plan.md` (each milestone includes [Core Objective], [Entry/Exit Criteria], [Responsible Agent], and [Mounted Skills]) |
 
-### 3. `/autoproject-change [变更描述]` 细节改变同步
+### 3. `/autoproject-change [Change Description]` Declarative Change & Topology Dynamic Reshaping
 
-需求变更时自动同步：
-- `README.md` — 追加新功能文档路径
-- `AGENTS.md` — 更新智能体职责和技能索引
-- `docs/features/` — 孵化新文档骨架
-- `agents/` — 繁殖或更新智能体
+**🛑 Zero-File-Touch Before Consent: FORBIDDEN to modify ANY workspace assets before obtaining explicit user authorization!**
 
-### 4. `/autoproject-update [模块名]` 代码反向更新文档
+When requirements change:
+- **Impact Analysis View**: The AI first generates a highly structured impact analysis dashboard with substance-level detail—NOT just metadata:
+  - **File Mutation Map**: paths to be modified/created/deleted
+  - **Per-File Content Patch Preview (MANDATORY)**: for EVERY file in the File Mutation Map, the AI MUST show a localized content-level Diff preview—the actual sections, paragraphs, tables, or code blocks being added, modified, or removed. This is NOT optional. The user cannot meaningfully approve a change without seeing what concrete content will change inside each file.
+  - **Agent Dynamic Patch**: responsibility micro-adjustments and new skill mounting plans, including specific role descriptions or skill mounting lists being updated
+  - **Side Effects**: potentially broken backward compatibility or technology stack drift
+- **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the impact analysis with per-file content patches, the AI MUST stop all operations and wait for explicit "confirm execution" from the user.
+- Only after explicit user confirmation may atomic asset overwrites be dispatched.
 
-子智能体完成编码后，强制对比代码与文档差异，先展示结构化变更摘要而非全量 Diff，等待用户确认后再反向同步 `docs/` 下的设计文档并留审计日志。
+### 4. `/autoproject-update [Module Name]` Reverse Contract Synchronization & Document Audit
+
+**🛑 Anti-Bloat & Anti-Diff Rule: FORBIDDEN to dump verbose full-code Diffs directly in the console!**
+
+After a sub-agent completes coding:
+- **Change Semantic Summary**: Architecture-oriented change sets—contract deviations (e.g., API `/api/v1/user` added `status` field), physical model deviations (e.g., `SCHEMA.md` needs index `idx_user_status`)
+- **Precise Localized Patch Preview**: Display ONLY the localized Markdown Diff of affected sections
+- **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the summary and Patch preview, the AI MUST stop all operations and wait for explicit user confirmation.
+- Precisely rewrite design documents upon confirmation. Full-document overwrites causing LLM hallucination-induced pollution are STRICTLY FORBIDDEN.
+- **Mandatory immutable audit stamp** appended to affected documents:
+  > 🔄 **[Agent Synchronization Audit]**: Automated contract synchronization executed by `[AgentName]` at `YYYY-MM-DD` due to code refactoring in module `[ModuleName]`.
 
 ## What's Inside
 
-### 双轨资产体系
+### Dual-Track Asset Convergence Specification
 
-| 资产 | 定位 | 内容 |
+| Asset | Role | Content |
 | :--- | :--- | :--- |
-| `README.md` + `docs/` | 人类导航 | 项目总导航、架构设计、数据库 Schema、API 定义、部署指南 |
-| `AGENTS.md` + `agents/` | AI 宪法 | 技能索引、智能体角色表、各子智能体 Prompt 配置 |
+| `README.md` + `docs/` | Human-Centric Assets | Root routing hub & navigational anchor, mapping all product designs, domain models, API contracts, coding standards, and deployment topologies via the Topology Tree |
+| `AGENTS.md` + `agents/` | Agent-Centric Assets | Supreme constitution & runtime context hub, dynamically registering metadata, responsibility boundaries, Bounded Context, and skill dependencies for all derived agents |
 
-### 智能体矩阵
+**docs/ Layered Architecture**:
+```text
+docs/
+├── architecture/    # System architecture, topology design, technology trade-off analysis
+├── database/        # Logical/physical data models, caching strategies, index optimization
+├── api/             # OpenAPI Specification / RPC contract interfaces
+├── features/        # Business domain models & state machine transition diagrams
+├── plans/           # Rolling milestone execution plans
+└── deployment/      # CI/CD pipelines & multi-environment container orchestration scripts
+```
 
-| 智能体 | 职责 | 自动匹配的技能类型 | 阶段产出 |
+### Agent Topology Matrix
+
+| Agent | Core Governance Domain | Mounted Skills | Core Deliverables |
 | :--- | :--- | :--- | :--- |
-| **ProjectManagerAgent** | 全局业务理解、项目管理、子智能体任务调度、开发计划制定 | 仅 autoproject | 阶段 1、阶段 5 |
-| **ArchitectAgent** | 架构设计、数据库建模、API 契约定义（不写业务代码） | 架构类、数据库类 | 阶段 2 |
-| **FeatureAgent** | 全栈功能实现（仅小项目模式下启用，负责前后端全量业务逻辑） | 全栈类、通用开发类 | 阶段 3 |
-| **FrontendAgent** | 前端开发：客户端界面、UI/UX、交互逻辑、状态管理及管理端前端（大项目模式） | 前端类、UI/UX 类（包含 tailwind 相关技能） | 阶段 3 |
-| **BackendAgent** | 后端开发：服务端业务逻辑、API、数据库操作、性能优化及管理端后端（大项目模式） | 后端类、安全类、数据库类 | 阶段 3 |
-| **DeployAgent** | CI/CD 编排、Docker 多阶段构建、Docker-Compose 多容器编排、自动化部署脚本 | 部署类、DevOps 类 | 阶段 4 |
+| **ProjectManagerAgent** | Global lifecycle orchestration: business decomposition, dynamic milestone planning, sub-agent dispatch, dual-track asset convergence audit | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` |
+| **ArchitectAgent** | System architecture topology: technology stack baseline, data modeling (Schema), decoupled interface contract design (does NOT produce business logic code) | `autoproject`, [architecture/modeling/security skills] | `docs/architecture/`, `docs/database/`, `docs/api/` |
+| **FeatureAgent** | Monolithic business implementation: end-to-end full-stack code logic (enabled ONLY in Single-Module small-project mode) | `autoproject`, [microservice/full-stack skills] | `src/`, `client/`, `server/` |
+| **FrontendAgent** | Client presentation layer: UI/UX interactions, state management, modern frontend engineering, admin panel frontend (Multi-Module large-project mode) | `autoproject`, [frontend/interaction/UI skills] | `client/`, `web/`, `admin/frontend/` |
+| **BackendAgent** | Server-side domain layer: high-concurrency business logic, persistence, distributed caching, multi-tenant authorization (Multi-Module large-project mode) | `autoproject`, [backend/security/risk-control skills] | `server/`, `core/`, `admin/backend/` |
+| **DeployAgent** | Infrastructure (Infra): multi-stage containerization (Docker), multi-container full-stack orchestration, CI/CD GitOps pipelines, automated operations scripts | `autoproject`, [DevOps/containerization skills] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/` |
 
-### 技能扫描与装配
+### Dynamic Dispatch & Arbitration Routing Rules
 
-Autoproject 在生成子智能体时，自动扫描当前技能所在目录的父级目录（例如 autoproject 在 `skills/autoproject/` 则扫描 `skills/`），将匹配的技能装配到对应智能体上。支持单文件技能（`*.md`）和目录包技能（优先读取 `README.md`，不存在时才读取 `SKILL.md`）。
+1. **Domain Requirement Routing**:
+   - Architecture/modeling/contract changes → Lock and awaken `ArchitectAgent`
+   - Frontend presentation/interaction/UI changes → Route to `FrontendAgent` (large) or `FeatureAgent` (small)
+   - Server-side logic/persistence/API implementation → Route to `BackendAgent` (large) or `FeatureAgent` (small)
+   - Containerization/infrastructure/pipeline → Route to `DeployAgent`
+2. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
 
-**大项目架构分层原则**：管理后台需求不设立独立全栈智能体，而是按技术栈层级，将其前端与交互并入 `FrontendAgent`，后端与权限服务并入 `BackendAgent`，确保架构分层纯粹性。
+### Milestone Pipeline Execution Constraints
+
+When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the following mandatory chain applies:
+1. **Pre-check**: Read the current milestone's `[Responsible Agent]` and `[Available Skills]`
+2. **Execution**: Activate mounted skills for localized domain coding. Cross-milestone, non-atomic delivery is FORBIDDEN.
+3. **Post-check**: Validate deliverables and test baselines. Update dual-track assets before requesting user authorization to unlock the next milestone.
+
+### Skill Scanning & Hot-Injection Mechanism
+
+When generating sub-agents, Autoproject enforces a hot-scan and dependency injection pipeline:
+
+1. **Parent Dependency Backtracking**: Scan the parent directory (e.g., `skills/autoproject/` → scan entire `skills/`)
+2. **Multi-Modal Path Resolution**:
+   - **Single-File Skill (`*.md`)**: Read YAML frontmatter (`name`, `description`). If `tags` or `target-agents` exist, treat as first-priority (explicit declaration preferred); otherwise, keyword-based semantic matching.
+   - **Directory-Package Skill (Folder)**: MUST strictly use `README.md` as the sole declaration entry. Degrade to `SKILL.md` only if `README.md` is absent. Concurrent reads of sibling design documents are FORBIDDEN.
+3. **Dependency Inversion Injection**: Dynamically inject inherited capabilities at sub-agent Prompt headers using Workspace Root format (`@skills/foldername` or `@skills/filename`)
+
+### Skill-to-Agent Auto-Matching Rules
+
+Classify and match skills by keyword analysis of `name` and `description` (with `tags` / `target-agents` explicit declarations taking priority):
+
+- Architectural skills (keywords: `architect`, `schema`, `database`, `design`) → ArchitectAgent
+- Frontend skills (keywords: `frontend`, `ui`, `ux`, `vue`, `react`, `web`, `tailwind`) → FrontendAgent
+- Backend skills (keywords: `backend`, `server`, `api`, `database`) → BackendAgent
+- Security skills (keywords: `security`, `vuln`, `audit`, `sec`) → BackendAgent
+- Deployment skills (keywords: `deploy`, `devops`, `docker`, `k8s`, `ci/cd`) → DeployAgent
+- Full-stack skills (spanning frontend, backend, and security categories) → FeatureAgent
+- All skills appear in full in the Skill Index; only matched skills are mounted to their corresponding agents.
+
+### Scale Autopilot — Project Architecture Mode Adaptation
+
+Automatically switch between `Single-Module (monolithic small project)` and `Multi-Module (multi-service large project)` modes based on module count, estimated technical complexity, and distributed-system tendency. In large-project mode, the Admin panel MUST be strictly merged into `FrontendAgent` and `BackendAgent` by technology stack layer. Ambiguous full-stack agent cross-intervention is FORBIDDEN to ensure architectural layer purity.
+
+## Runtime Sub-Agent Spontaneous Skill Activation Mechanism
+
+Every sub-agent spawned by this parent engine MUST have the following execution mechanism atomically embedded at its System Prompt header:
+
+```markdown
+# 🛑 AI Agent Runtime Spontaneous Skill Activation Iron Law (Runtime Activation Protocol)
+When you (the current agent) take on a task context from a human user, you MUST enforce the following Chain-of-Thought:
+1. **Sensing**: Read the `@skills/` absolute routes declared in the "Mounted Skills" list above.
+2. **On-Demand Activation**: Based on which specific phase the task currently falls under — [design / modeling / coding / refactoring / optimization] — spontaneously invoke the context and rules guide of the corresponding skill package.
+3. **Implicit Merge**: Without requiring the human to explicitly name a skill, you MUST perform a high-density merge of skill rules with your own core responsibilities, producing deliverables that meet professional engineering standards.
+```
 
 ## Philosophy
 
-- **先设计，后编码** — 不跳过需求澄清和架构设计阶段
-- **文档与代码双向同步** — 文档绝不落后于代码
-- **智能体按需繁殖** — 每个阶段自动孵化对应角色的 AI 智能体
-- **一问一答，渐进式推进** — AI 引导节奏，用户只需做选择题
-- **人类可读 + AI 可执行** — 同一套资产同时服务人类和 AI
+- **Design first, code later** — Never skip requirement clarification and architecture design
+- **Bi-directional doc-code sync** — Documentation never lags behind code
+- **Agents spawned on demand** — Each phase auto-incubates role-matched AI agents
+- **One question, one answer, progressive advancement** — AI drives the rhythm; the user just makes choices
+- **Human-readable + AI-executable** — One set of assets serves both humans and AI
+- **Atomic operations, mandatory confirmation** — All changes must be previewed before execution
+- **Anti-Bloat, Anti-Pollution** — Display only essential change summaries; eliminate full Diff dumps
+
+## Key Refinements & Improvements
+
+1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Fallback Default Mechanism**. When users answer "whatever," the AI now has a "default preferred option" to forcibly advance the state machine.
+2. **Refined Large-Project Management**: Upgraded `client/` / `server/` terminology to **Single-Module** and **Multi-Module** architectural auto-adaptation, explicitly assigning Admin panel frontend/backend ownership in large-project mode—preventing the AI from auto-generating a messy "AdminAgent" that pollutes clean system architecture.
+3. **Reinforced Agentic Philosophy**: Adopted more binding professional terminology (e.g., *Atomic Patch, Dual-Track Asset Convergence, Dependency Inversion Injection, Bounded Context*), activating the advanced software engineering and architectural design cognition embedded in powerful LLM training sets.
+4. **Diff Pollution Elimination**: In reverse synchronization (Command III), the **"Anti-Bloat Rule"** is forcibly imposed—displaying only localized, structured change summaries—perfectly resolving the context-explosion problem where LLMs generate hundreds of lines of full Markdown diffs.
+5. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
+6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback"—preventing skill semantic boundary ambiguity (e.g., `database-security.md` being matched to multiple agents and causing dependency bloat).
 
 ## Contributing
 
-欢迎提交 Issue 和 PR。修改 Skill 行为前请先阅读 `SKILL.md` 中的完整运行规范。
+Issues and PRs are welcome. Please read `SKILL.md` for the complete operational specification before modifying Skill behavior.
 
 ## License
 
