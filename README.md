@@ -2,6 +2,8 @@
 
 Autoproject is a Progressive Architecture Evolution & Multi-Agent Topology Incubator. Built upon the **"Documentation as Code (DaC)"** and **"Agentic Engineering"** philosophies, it guides you from zero through coherent conversation—clarifying business requirements, recommending technology stacks, and automatically generating and synchronizing human-readable project documentation and AI agent configurations across the entire project lifecycle.
 
+> 🛑 **Document Language**: All project documents (`README.md`, `AGENTS.md`, `docs/**`, `agents/**`) are generated in **your language**—the language you communicate in. Chinese users get Chinese docs. English users get English docs.
+
 ## Quickstart
 
 Install Autoproject for your coding agent: [Claude Code](#claude-code), [Codex CLI](#codex-cli), [Codex App](#codex-app), [Gemini CLI](#gemini-cli), [OpenCode](#opencode), [Cursor](#cursor), [GitHub Copilot CLI](#github-copilot-cli).
@@ -110,13 +112,13 @@ Automatically determines project state: empty projects follow init, existing pro
 
 Five-phase progressive incubation, AI-driven cadence. **🛑 ABSOLUTE IRON LAW: In each phase, the AI may ONLY ask questions and make recommendations. After outputting recommendations, it MUST STOP IMMEDIATELY! It MUST NOT generate any documents. It MUST NOT advance to the next phase. It MUST explicitly wait for the user's answer/selection/confirmation before continuing!!!**
 
-| Phase | Topic | Automated Deliverables |
-| :--- | :--- | :--- |
-| Phase 1 | Business pain points, tech stack selection | `AGENTS.md` (with PM role & basic skill index), `docs/README.md` (document index skeleton), `agents/ProjectManagerAgent.md` (lifecycle controller) |
-| Phase 2 | Data storage, caching, topology | `docs/architecture/overview.md` (network topology, Nginx reverse proxy, container isolation), `docs/architecture/tech-stack.md`, `docs/database/SCHEMA.md` (DDL, indexes, cache eviction), `agents/ArchitectAgent.md` (dynamic skill assembly) |
-| Phase 3 | Core modules, API contracts | `docs/features/[module].md` (domain model & state machine diagrams), `docs/api/[module]-api.md` (OpenAPI-compliant), `agents/FeatureAgent.md` (small) or `agents/FrontendAgent.md`+`agents/BackendAgent.md` (large) |
-| Phase 4 | Packaging, environments, CI/CD | `docs/getting-started/setup.md` (native startup baseline), `docs/deployment/local.md` & `production.md`, `docs/deployment/ci-cd.md`, `agents/DeployAgent.md` (hot skill mounting) |
-| Phase 5 | Align business understanding, lock milestones, produce development plan | `docs/plans/YYYY-MM-DD-development-plan.md` (each milestone includes [Core Objective], [Entry/Exit Criteria], [Responsible Agent], and [Mounted Skills]) |
+| Phase | Topic | Automated Deliverables | MANDATORY Constraints |
+| :--- | :--- | :--- | :--- |
+| Phase 1 | Business pain points, tech stack selection | `AGENTS.md` (with PM role & basic skill index), `docs/README.md` (document index skeleton), `agents/ProjectManagerAgent.md` (lifecycle controller) | |
+| Phase 2 | Data storage, caching, topology | `docs/architecture/overview.md` (network topology, Nginx reverse proxy, container isolation), `docs/architecture/tech-stack.md`, `docs/database/SCHEMA.md` (DDL, indexes, cache eviction), `agents/ArchitectAgent.md` (dynamic skill assembly) | **🔴 Risk Control Layer**: Explicitly define idempotency verification, token bucket rate limiting, and database-level constraints in deliverables |
+| Phase 3 | Core modules, API contracts | `docs/features/[module].md` (domain model & state machine diagrams), `docs/api/[module]-api.md` (OpenAPI-compliant), `agents/FeatureAgent.md` (small) or `agents/FrontendAgent.md`+`agents/BackendAgent.md` (large) | **🔴 Risk Control Layer**: All APIs MUST declare idempotency verification, global sensitive word async filter stream, and token bucket rate limiting |
+| Phase 4 | Packaging, environments, CI/CD | `docs/getting-started/setup.md` (native startup baseline), `docs/deployment/local.md` & `production.md`, `docs/deployment/ci-cd.md`, `agents/DeployAgent.md` (hot skill mounting) | **🔴 Quality Gates**: CI/CD pipelines MUST include static code analysis (SonarQube), dependency vulnerability scanning (Dependency-Check), and red-team testing. DeployAgent MUST REFUSE to build containers if red-team tests fail. |
+| Phase 5 | Align business understanding, lock milestones, produce development plan | `docs/plans/YYYY-MM-DD-development-plan.md` (each milestone includes [Core Objective], [Entry/Exit Criteria], [Responsible Agent], and [Mounted Skills]) | **🔴 Quality Gates**: Every milestone's exit criteria MUST explicitly include passing static analysis, vulnerability checks, and 100% red-team test pass rate |
 
 ### 3. `/autoproject-change [Change Description]` Declarative Change & Topology Dynamic Reshaping
 
@@ -131,14 +133,17 @@ When requirements change:
 - **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the impact analysis with per-file content patches, the AI MUST stop all operations and wait for explicit "confirm execution" from the user.
 - Only after explicit user confirmation may atomic asset overwrites be dispatched.
 
-### 4. `/autoproject-update [Module Name]` Reverse Contract Synchronization & Document Audit
+### 4. `/autoproject-update [Module Name] Reverse Contract Synchronization & Document Audit
 
-**🛑 Anti-Bloat & Anti-Diff Rule: FORBIDDEN to dump verbose full-code Diffs directly in the console!**
+**🛑 Anti-Bloat & Anti-Diff Rule: FORBIDDEN to dump verbose full-code Diffs directly in the console!
 
 After a sub-agent completes coding:
 - **Change Semantic Summary**: Architecture-oriented change sets—contract deviations (e.g., API `/api/v1/user` added `status` field), physical model deviations (e.g., `SCHEMA.md` needs index `idx_user_status`)
 - **Precise Localized Patch Preview**: Display ONLY the localized Markdown Diff of affected sections
 - **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the summary and Patch preview, the AI MUST stop all operations and wait for explicit user confirmation.
+- **🔴 MANDATORY Context Slimming Protocol: BEFORE any document changes:
+  1. **Deprecated Content Cleanup**: Identify and remove deprecated APIs, stale configs, outdated requirements
+  2. **History Compression**: Compress existing history/discussions into single-line `Context-Archived` tags and place at document END
 - Precisely rewrite design documents upon confirmation. Full-document overwrites causing LLM hallucination-induced pollution are STRICTLY FORBIDDEN.
 - **Mandatory immutable audit stamp** appended to affected documents:
   > 🔄 **[Agent Synchronization Audit]**: Automated contract synchronization executed by `[AgentName]` at `YYYY-MM-DD` due to code refactoring in module `[ModuleName]`.
@@ -152,27 +157,34 @@ After a sub-agent completes coding:
 | `README.md` + `docs/` | Human-Centric Assets | Root routing hub & navigational anchor, mapping all product designs, domain models, API contracts, coding standards, and deployment topologies via the Topology Tree |
 | `AGENTS.md` + `agents/` | Agent-Centric Assets | Supreme constitution & runtime context hub, dynamically registering metadata, responsibility boundaries, Bounded Context, and skill dependencies for all derived agents |
 
+**🔴 Context Slimming Protocol (MANDATORY)**: ALL `/autoproject-update` executions MUST perform:
+1. **Deprecated Interface Cleanup**: Automatically remove deprecated APIs, stale agent configs, outdated requirements (NOT just commented out)
+2. **Historical Discussion Compression**: Compress all history/discussions into single-line `Context-Archived` tags placed at document END
+
 **docs/ Layered Architecture**:
 ```text
 docs/
-├── architecture/    # System architecture, topology design, technology trade-off analysis
-├── database/        # Logical/physical data models, caching strategies, index optimization
-├── api/             # OpenAPI Specification / RPC contract interfaces
-├── features/        # Business domain models & state machine transition diagrams
-├── plans/           # Rolling milestone execution plans
-└── deployment/      # CI/CD pipelines & multi-environment container orchestration scripts
+├── architecture/       # System architecture, topology design, technology trade-off analysis
+├── database/           # Logical/physical data models, caching strategies, index optimization
+├── api/                # OpenAPI Specification / RPC contract interfaces
+├── features/           # Business domain models & state machine transition diagrams
+├── plans/              # Rolling milestone execution plans
+├── deployment/         # CI/CD pipelines & multi-environment container orchestration scripts
+└── getting-started/    # Local dev environment setup, debugging guides
 ```
+
+**`app/` — Unified Application Code Root**: ALL project source code MUST reside under `app/`. For Single-Module small projects, code lives directly in `app/`. For Multi-Module large projects, code is split as `app/client/`, `app/server/`, `app/admin/`. Raw `src/`, `client/`, `server/` directories at the project root are FORBIDDEN.
 
 ### Agent Topology Matrix
 
-| Agent | Core Governance Domain | Mounted Skills | Core Deliverables |
-| :--- | :--- | :--- | :--- |
-| **ProjectManagerAgent** | Global lifecycle orchestration: business decomposition, dynamic milestone planning, sub-agent dispatch, dual-track asset convergence audit | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` |
-| **ArchitectAgent** | System architecture topology: technology stack baseline, data modeling (Schema), decoupled interface contract design (does NOT produce business logic code) | `autoproject`, [architecture/modeling/security skills] | `docs/architecture/`, `docs/database/`, `docs/api/` |
-| **FeatureAgent** | Monolithic business implementation: end-to-end full-stack code logic (enabled ONLY in Single-Module small-project mode) | `autoproject`, [microservice/full-stack skills] | `src/`, `client/`, `server/` |
-| **FrontendAgent** | Client presentation layer: UI/UX interactions, state management, modern frontend engineering, admin panel frontend (Multi-Module large-project mode) | `autoproject`, [frontend/interaction/UI skills] | `client/`, `web/`, `admin/frontend/` |
-| **BackendAgent** | Server-side domain layer: high-concurrency business logic, persistence, distributed caching, multi-tenant authorization (Multi-Module large-project mode) | `autoproject`, [backend/security/risk-control skills] | `server/`, `core/`, `admin/backend/` |
-| **DeployAgent** | Infrastructure (Infra): multi-stage containerization (Docker), multi-container full-stack orchestration, CI/CD GitOps pipelines, automated operations scripts | `autoproject`, [DevOps/containerization skills] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/` |
+| Agent | Core Governance Domain | Mounted Skills | Core Deliverables | Strict Permission Boundaries (MANDATORY for Multi-Module) |
+| :--- | :--- | :--- | :--- | :--- |
+| **ProjectManagerAgent** | Global lifecycle orchestration: business decomposition, dynamic milestone planning, sub-agent dispatch, dual-track asset convergence audit | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` | **🔴 ONLY PM Agent Can Trigger Cross-Layer Changes**: ALL cross-layer modifications MUST go through PM Agent, which MUST output an Impact Dashboard BEFORE any changes |
+| **ArchitectAgent** | System architecture topology: technology stack baseline, data modeling (Schema), decoupled interface contract design (does NOT produce business logic code) | `autoproject`, [architecture/modeling/security skills] | `docs/architecture/`, `docs/database/`, `docs/api/` | **🔴 NO CODE MODIFICATIONS**: Must NOT touch any implementation code under `app/`; only design documents |
+| **FeatureAgent** | Monolithic business implementation: end-to-end full-stack code logic (enabled ONLY in Single-Module small-project mode) | `autoproject`, [microservice/full-stack skills] | `app/` (unified code root) | **🔴 Single-Module ONLY**: Auto-disabled in Multi-Module mode |
+| **FrontendAgent** | Client presentation layer: UI/UX interactions, state management, modern frontend engineering, admin panel frontend (Multi-Module large-project mode) | `autoproject`, [frontend/interaction/UI skills] | `app/client/`, `app/web/`, `app/admin/frontend/` | **🔴 STRICTLY FRONTEND-ONLY**: Must NOT modify any backend code, database schema, or NGINX/docker configs. MUST escalate to PM Agent for cross-layer changes |
+| **BackendAgent** | Server-side domain layer: high-concurrency business logic, persistence, distributed caching, multi-tenant authorization (Multi-Module large-project mode) | `autoproject`, [backend/security/risk-control skills] | `app/server/`, `app/core/`, `app/admin/backend/` | **🔴 STRICTLY BACKEND-ONLY**: Must NOT touch any frontend UI code, CSS/HTML/JS, or presentation-layer logic. MUST escalate to PM Agent for cross-layer changes |
+| **DeployAgent** | Infrastructure (Infra): multi-stage containerization (Docker), multi-container full-stack orchestration, CI/CD GitOps pipelines, automated operations scripts | `autoproject`, [DevOps/containerization skills] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `nginx.conf` | **🔴 STRICTLY INFRA-ONLY**: Must NOT modify any application code under `app/`; only infrastructure & deployment configs. MUST escalate to PM Agent for cross-layer changes |
 
 ### Dynamic Dispatch & Arbitration Routing Rules
 
@@ -181,7 +193,11 @@ docs/
    - Frontend presentation/interaction/UI changes → Route to `FrontendAgent` (large) or `FeatureAgent` (small)
    - Server-side logic/persistence/API implementation → Route to `BackendAgent` (large) or `FeatureAgent` (small)
    - Containerization/infrastructure/pipeline → Route to `DeployAgent`
-2. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
+2. **🔴 MANDATORY — Cross-Layer Change Escalation**: ANY requirement spanning multiple architecture layers (e.g., frontend + backend, API + deployment) MUST first escalate exclusively to `ProjectManagerAgent`. PM Agent MUST:
+   - Immediately output a highly structured Impact Dashboard BEFORE any implementation
+   - Explicitly list affected agents, files, and potential side effects
+   - STOP execution and WAIT for user confirmation before dispatching to specialized agents
+3. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
 
 ### Milestone Pipeline Execution Constraints
 
@@ -214,7 +230,13 @@ Classify and match skills by keyword analysis of `name` and `description` (with 
 
 ### Scale Autopilot — Project Architecture Mode Adaptation
 
-Automatically switch between `Single-Module (monolithic small project)` and `Multi-Module (multi-service large project)` modes based on module count, estimated technical complexity, and distributed-system tendency. In large-project mode, the Admin panel MUST be strictly merged into `FrontendAgent` and `BackendAgent` by technology stack layer. Ambiguous full-stack agent cross-intervention is FORBIDDEN to ensure architectural layer purity.
+Automatically switch between `Single-Module (monolithic small project)` and `Multi-Module (multi-service large project)` modes based on module count, estimated technical complexity, and distributed-system tendency. In large-project mode:
+1. The Admin panel MUST be strictly merged into `FrontendAgent` and `BackendAgent` by technology stack layer.
+2. **🔴 STRICT LAYER ISOLATION (NON-NEGOTIABLE)**:
+   - FrontendAgent MUST NOT touch any backend code or NGINX/docker configs
+   - BackendAgent MUST NOT touch any frontend UI code
+   - ALL cross-layer changes MUST go through ProjectManagerAgent, which MUST output an Impact Dashboard BEFORE any changes
+3. Ambiguous full-stack agent cross-intervention is FORBIDDEN to ensure architectural layer purity.
 
 ## Runtime Sub-Agent Spontaneous Skill Activation Mechanism
 
@@ -246,6 +268,10 @@ When you (the current agent) take on a task context from a human user, you MUST 
 4. **Diff Pollution Elimination**: In reverse synchronization (Command III), the **"Anti-Bloat Rule"** is forcibly imposed—displaying only localized, structured change summaries—perfectly resolving the context-explosion problem where LLMs generate hundreds of lines of full Markdown diffs.
 5. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
 6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback"—preventing skill semantic boundary ambiguity (e.g., `database-security.md` being matched to multiple agents and causing dependency bloat).
+7. **🔴 Risk Control Layer**: Added **MANDATORY** security & reliability constraints: idempotency verification, global sensitive word async filter stream, and token bucket rate limiting enforced at both architecture (Phase 2) and API contract (Phase 3) levels.
+8. **🔴 Quality Gates**: Implemented **MANDATORY** CI/CD quality checks: static code analysis (SonarQube), dependency vulnerability scanning (Dependency-Check), and red-team testing. DeployAgent MUST **REFUSE** to build containers if red-team tests fail.
+9. **🔴 Context Slimming Protocol**: Added **MANDATORY** context cleanup during `/autoproject-update`: deprecated interface cleanup + historical discussion compression into single-line `Context-Archived` tags—preventing LLM hallucination from context explosion.
+10. **🔴 Strict Agent Permission Boundaries**: Tightened layer isolation in Multi-Module mode: FrontendAgent/BACKENDAGENT/DeployAgent strictly limited to their domains; ALL cross-layer changes MUST go through ProjectManagerAgent with Impact Dashboard output BEFORE execution.
 
 ## Contributing
 

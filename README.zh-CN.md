@@ -2,6 +2,8 @@
 
 Autoproject 是一个渐进式架构进化与多智能体拓扑孵化器。遵循 **"Documentation as Code (DaC)"** 与 **"Agentic Engineering"** 哲学，通过连贯对话引导你从零开始明确业务需求、推荐技术栈，并在项目全周期内自动同步生成人类可读的项目文档和 AI 智能体配置。
 
+> 🛑 **文档语言**：所有项目文档（`README.md`、`AGENTS.md`、`docs/**`、`agents/**`）均使用**你正在交流的语言**生成。中文用户得到中文文档，英文用户得到英文文档。
+
 ## 快速开始
 
 为你的编程智能体装上 Autoproject：[Claude Code](#claude-code)、[Codex CLI](#codex-cli)、[Codex App](#codex-app)、[Gemini CLI](#gemini-cli)、[OpenCode](#opencode)、[Cursor](#cursor)、[GitHub Copilot CLI](#github-copilot-cli)。
@@ -108,13 +110,13 @@ copilot plugin install autoproject@autoproject-marketplace
 
 五阶段渐进式孵化，AI 负责带节奏。**🛑 绝对铁则：每一阶段 AI 只能提问/推荐，在输出完推荐内容后必须立刻停止！绝对绝对不能生成任何文档，绝对绝对不能进入下一阶段，必须明确等待用户回答/选择/确认之后才能继续！！！**
 
-| 阶段 | 对话主题 | 自动化产出 |
-| :--- | :--- | :--- |
-| 阶段 1 | 业务痛点、技术栈选择 | `AGENTS.md`（含 PM 角色与基础技能索引）、`docs/README.md`（全栈文档索引骨架）、`agents/ProjectManagerAgent.md`（全生命周期总控） |
-| 阶段 2 | 数据存储、缓存、拓扑 | `docs/architecture/overview.md`（含网络拓扑、Nginx 反向代理、容器隔离设计）、`docs/architecture/tech-stack.md`、`docs/database/SCHEMA.md`（严格定义 DDL、关键索引、缓存淘汰策略）、`agents/ArchitectAgent.md`（完成动态技能装配） |
-| 阶段 3 | 核心模块、API 契约 | `docs/features/[module].md`（业务领域模型设计与状态机转移图）、`docs/api/[module]-api.md`（符合 OpenAPI 标准的接口声明）、`agents/FeatureAgent.md`（小项目）或 `agents/FrontendAgent.md`+`agents/BackendAgent.md`（大项目） |
-| 阶段 4 | 打包、环境、CI/CD | `docs/getting-started/setup.md`（本地原生启动基线）、`docs/deployment/local.md` & `production.md`、`docs/deployment/ci-cd.md`、`agents/DeployAgent.md`（完成热技能挂载） |
-| 阶段 5 | 对齐业务理解、锁定里程碑、制定开发计划 | `docs/plans/YYYY-MM-DD-development-plan.md`（每个里程碑包含【核心目标】、【准入/准出条件】、【负责智能体】和【挂载技能】） |
+| 阶段 | 对话主题 | 自动化产出 | 强制约束 (MANDATORY) |
+| :--- | :--- | :--- | :--- |
+| 阶段 1 | 业务痛点、技术栈选择 | `AGENTS.md`（含 PM 角色与基础技能索引）、`docs/README.md`（全栈文档索引骨架）、`agents/ProjectManagerAgent.md`（全生命周期总控） | |
+| 阶段 2 | 数据存储、缓存、拓扑 | `docs/architecture/overview.md`（含网络拓扑、Nginx 反向代理、容器隔离设计）、`docs/architecture/tech-stack.md`、`docs/database/SCHEMA.md`（严格定义 DDL、关键索引、缓存淘汰策略）、`agents/ArchitectAgent.md`（完成动态技能装配） | **🔴 风控层 (Risk Control Layer)**: 在交付物中必须明确定义幂等性校验、令牌桶限流策略及数据库级风控约束 |
+| 阶段 3 | 核心模块、API 契约 | `docs/features/[module].md`（业务领域模型设计与状态机转移图）、`docs/api/[module]-api.md`（符合 OpenAPI 标准的接口声明）、`agents/FeatureAgent.md`（小项目）或 `agents/FrontendAgent.md`+`agents/BackendAgent.md`（大项目） | **🔴 风控层 (Risk Control Layer)**: 所有 API 必须声明幂等性校验、全局敏感词异步解耦过滤流、令牌桶限流策略 |
+| 阶段 4 | 打包、环境、CI/CD | `docs/getting-started/setup.md`（本地原生启动基线）、`docs/deployment/local.md` & `production.md`、`docs/deployment/ci-cd.md`、`agents/DeployAgent.md`（完成热技能挂载） | **🔴 质量门禁 (Quality Gates)**: CI/CD 流水线必须包含静态代码分析 (SonarQube)、依赖漏洞扫描 (Dependency-Check)、红队测试。DeployAgent 必须**拒绝**构建容器，若红队测试失败 |
+| 阶段 5 | 对齐业务理解、锁定里程碑、制定开发计划 | `docs/plans/YYYY-MM-DD-development-plan.md`（每个里程碑包含【核心目标】、【准入/准出条件】、【负责智能体】和【挂载技能】） | **🔴 质量门禁 (Quality Gates)**: 每个里程碑的准出条件必须明确包含通过静态分析、漏洞检查和 100% 红队测试通过率 |
 
 ### 3. `/autoproject-change [变更描述]` 声明式变更与拓扑动态重塑
 
@@ -137,6 +139,9 @@ copilot plugin install autoproject@autoproject-marketplace
 - **变更语义摘要展示**：优先展示面向架构的变更集——契约偏离项（如 API `/api/v1/user` 追加了 `status` 字段）、物理模型偏离项（如 `SCHEMA.md` 需追加索引 `idx_user_status`）
 - **精准局部 Patch 预览**：仅展示目标设计文档受影响章节的局部 Markdown Diff 看板
 - **🛑 立刻停止！等待用户确认！**：AI 展示完变更摘要和局部 Patch 预览后，必须立刻停止所有操作！不能说"好的，感谢确认"！等待用户明确确认之后，才能继续！
+- **🔴 强制执行上下文瘦身协议 (Context Slimming Protocol)**: 在进行任何文档变更之前，必须先执行：
+  1. **废弃接口清理**: 识别并移除废弃的 API 定义、过期的智能体配置、过时的需求（不能仅注释掉）
+  2. **历史讨论压缩**: 将所有现有的历史讨论、之前的变更审计追踪压缩为单行 `Context-Archived` 标签，并放在文档末尾
 - 用户确认后才精准改写设计文档，坚决杜绝全量覆写导致大模型幻觉带来的文档污染
 - **强制追加不可篡改审计戳**：在受影响文档尾部追加如下标记：
   > 🔄 **[Agent Synchronization Audit]**: Automated contract synchronization executed by `[AgentName]` at `YYYY-MM-DD` due to code refactoring in module `[ModuleName]`.
@@ -152,27 +157,34 @@ copilot plugin install autoproject@autoproject-marketplace
 | `README.md` + `docs/` | 人类视角资产（Human-Centric Assets） | `README.md` 作为根目录总路由与导航锚点，严格以多维拓扑树（Topology Tree）形式映射 `docs/` 下的所有产品设计、通用域模型、API 契约、编码规范及部署拓扑 |
 | `AGENTS.md` + `agents/` | AI 视角资产（Agent-Centric Assets） | `AGENTS.md` 作为 AI 协同网络的最高宪法与 runtime 上下文中心，动态登记 `agents/` 目录下所有衍生智能体的元数据、核心职责边界、边界上下文（Bounded Context）以及技能依赖 |
 
+**🔴 上下文瘦身协议 (Context Slimming Protocol, MANDATORY)**：所有 `/autoproject-update` 执行都必须执行：
+1. **废弃接口清理**: 自动识别并移除废弃的 API 定义、过期的智能体配置、过时的需求（不能仅注释掉）
+2. **历史讨论压缩**: 将所有历史讨论、变更历史压缩为单行 `Context-Archived` 标签，放在文档末尾
+
 **docs/ 分层架构组织**：
 ```text
 docs/
-├── architecture/    # 系统架构、拓扑设计、技术选型权衡 (Trade-offs)
-├── database/        # 逻辑/物理数据模型、缓存策略、索引优化
-├── api/             # OpenAPI Specification / RPC 契约接口
-├── features/        # 业务领域模型 (Domain Models) 与状态机流转图
-├── plans/           # 滚动式里程碑执行计划 (Rolling Milestone Plans)
-└── deployment/      # CI/CD 流水线与多环境容器编排脚本
+├── architecture/       # 系统架构、拓扑设计、技术选型权衡 (Trade-offs)
+├── database/           # 逻辑/物理数据模型、缓存策略、索引优化
+├── api/                # OpenAPI Specification / RPC 契约接口
+├── features/           # 业务领域模型 (Domain Models) 与状态机流转图
+├── plans/              # 滚动式里程碑执行计划 (Rolling Milestone Plans)
+├── deployment/         # CI/CD 流水线与多环境容器编排脚本
+└── getting-started/    # 本地开发环境搭建、调试指南
 ```
+
+**`app/` — 统一应用代码根目录**：所有项目源代码必须放在 `app/` 下。单体小项目代码直接放在 `app/` 中，多服务大项目拆分为 `app/client/`、`app/server/`、`app/admin/`。禁止在项目根目录出现裸的 `src/`、`client/`、`server/` 目录。*
 
 ### 智能体拓扑矩阵
 
-| 智能体标识 | 核心治理域 (Core Domain) | 挂载底层技能 (Mounted Skills) | 核心交付物 (Core Deliverables) |
-| :--- | :--- | :--- | :--- |
-| **ProjectManagerAgent** | 全局生命周期编排：业务解耦、动态里程碑规划、子智能体调度、双轨资产收敛审计 | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` |
-| **ArchitectAgent** | 系统架构拓扑：技术栈基线、数据建模(Schema)、解耦接口契约设计（不产生业务逻辑代码） | `autoproject`, [架构/建模/安全类技能] | `docs/architecture/`, `docs/database/`, `docs/api/` |
-| **FeatureAgent** | 单体业务实现：端到端全栈代码逻辑（仅在 Single-Module 小项目模式下启用） | `autoproject`, [微服务/全栈开发类技能] | `src/`, `client/`, `server/` |
-| **FrontendAgent** | 客户端表现层：UI/UX 交互、状态管理、现代前端工程化、管理后台前端（Multi-Module 大项目模式） | `autoproject`, [前端/交互/UI类技能] | `client/`, `web/`, `admin/frontend/` |
-| **BackendAgent** | 服务端领域层：高并发业务逻辑、持久化、分布式缓存、多租户权限控制（Multi-Module 大项目模式） | `autoproject`, [后端/安全/风控类技能] | `server/`, `core/`, `admin/backend/` |
-| **DeployAgent** | 基础设施(Infra)：多阶段容器化(Docker)、多容器全栈编排、CI/CD GitOps 流水线、自动化运维脚本 | `autoproject`, [DevOps/容器化类技能] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/` |
+| 智能体标识 | 核心治理域 (Core Domain) | 挂载底层技能 (Mounted Skills) | 核心交付物 (Core Deliverables) | 严格权限边界 (MANDATORY for Multi-Module) |
+| :--- | :--- | :--- | :--- | :--- |
+| **ProjectManagerAgent** | 全局生命周期编排：业务解耦、动态里程碑规划、子智能体调度、双轨资产收敛审计 | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` | **🔴 只有 PM 智能体能触发跨层变更**: 所有跨层修改必须经过 PM 智能体，且 PM 必须在变更执行前输出 Impact Dashboard |
+| **ArchitectAgent** | 系统架构拓扑：技术栈基线、数据建模(Schema)、解耦接口契约设计（不产生业务逻辑代码） | `autoproject`, [架构/建模/安全类技能] | `docs/architecture/`, `docs/database/`, `docs/api/` | **🔴 禁止修改代码**: 绝对不能触碰 `app/` 下的任何实现代码，只能处理设计文档 |
+| **FeatureAgent** | 单体业务实现：端到端全栈代码逻辑（仅在 Single-Module 小项目模式下启用） | `autoproject`, [微服务/全栈开发类技能] | `app/`（统一代码根目录） | **🔴 仅适用于 Single-Module 模式**: 在 Multi-Module 模式下自动禁用 |
+| **FrontendAgent** | 客户端表现层：UI/UX 交互、状态管理、现代前端工程化、管理后台前端（Multi-Module 大项目模式） | `autoproject`, [前端/交互/UI类技能] | `app/client/`, `app/web/`, `app/admin/frontend/` | **🔴 严格仅处理前端**: 绝对不能修改任何后端代码、数据库架构或 NGINX/Docker 配置，必须通过 PM 智能体上报跨层变更 |
+| **BackendAgent** | 服务端领域层：高并发业务逻辑、持久化、分布式缓存、多租户权限控制（Multi-Module 大项目模式） | `autoproject`, [后端/安全/风控类技能] | `app/server/`, `app/core/`, `app/admin/backend/` | **🔴 严格仅处理后端**: 绝对不能触碰任何前端 UI 代码、CSS/HTML/JS 或表现层逻辑，必须通过 PM 智能体上报跨层变更 |
+| **DeployAgent** | 基础设施(Infra)：多阶段容器化(Docker)、多容器全栈编排、CI/CD GitOps 流水线、自动化运维脚本 | `autoproject`, [DevOps/容器化类技能] | `Dockerfile`, `docker-compose.yml`, `.github/workflows/`, `nginx.conf` | **🔴 严格仅处理基础设施**: 绝对不能修改 `app/` 下的任何应用代码，只能处理基础设施和部署配置，必须通过 PM 智能体上报跨层变更 |
 
 ### 动态调度与仲裁路由规则
 
@@ -181,7 +193,11 @@ docs/
    - 前端表现/交互/UI 变更 → 路由至 `FrontendAgent`（大项目）或 `FeatureAgent`（小项目）
    - 服务端逻辑/持久层/API 实现 → 路由至 `BackendAgent`（大项目）或 `FeatureAgent`（小项目）
    - 容器化/基础设施/流水线 → 路由至 `DeployAgent`
-2. **冲突仲裁（Conflict Arbitration）**：当多智能体职责产生重叠，或用户输入模糊导致调度歧义时，自动触发 `ProjectManagerAgent` 仲裁机制，由 PM Agent 显式输出冲突澄清提问，禁止盲目执行。
+2. **🔴 强制跨层变更上报**: 任何跨越多个架构层的需求（如前端+后端变更、API+部署变更）必须首先独家上报至 `ProjectManagerAgent`。PM 智能体必须：
+   - 在任何实现前立即输出高度结构化的 Impact Dashboard
+   - 明确列出受影响的智能体、文件和潜在的副作用
+   - 停止执行并等待用户确认后再向专业智能体派发
+3. **冲突仲裁（Conflict Arbitration）**：当多智能体职责产生重叠，或用户输入模糊导致调度歧义时，自动触发 `ProjectManagerAgent` 仲裁机制，由 PM Agent 显式输出冲突澄清提问，禁止盲目执行。
 
 ### 里程碑计划流水线执行约束
 
@@ -216,7 +232,13 @@ Autoproject 在生成子智能体时，自动强制执行热扫描与依赖注�
 
 根据模块数量、预估技术复杂度与分布式倾向，自动切换 `Single-Module (单体小项目)` 与 `Multi-Module (多服务大项目)` 模式。
 
-大项目模式下，管理后台（Admin）严格按技术栈层级并入 `FrontendAgent` 与 `BackendAgent`，禁止模糊的全栈智能体横向插手，确保分层纯粹性。
+大项目模式下：
+1. 管理后台（Admin）严格按技术栈层级并入 `FrontendAgent` 与 `BackendAgent`
+2. **🔴 严格层级隔离 (MANDATORY, NON-NEGOTIABLE)**:
+   - FrontendAgent 绝对不能触碰任何后端代码或 NGINX/Docker 配置
+   - BackendAgent 绝对不能触碰任何前端 UI 代码
+   - 所有跨层变更必须经过 ProjectManagerAgent，且 PM 必须在变更前输出 Impact Dashboard
+3. 禁止模糊的全栈智能体横向插手，确保分层纯粹性。
 
 ## 运行期子智能体技能自发激活机制
 
@@ -248,6 +270,10 @@ Autoproject 在生成子智能体时，自动强制执行热扫描与依赖注�
 4. **杜绝 Diff 污染**：在反向更新（指令三）中，强制限定了 **"Anti-Bloat（反臃肿）规则"**，只展示局部结构化变更摘要，完美解决了实际开发中大模型生成几百行 Markdown 全量对比导致上下文爆掉的问题
 5. **仲裁机制**：新增 `ProjectManagerAgent` 终审仲裁机制，解决多智能体职责重叠或用户输入模糊导致的调度歧义问题
 6. **显式技能标签支持**：引入 YAML frontmatter 的 `tags` / `target-agents` 显式标签，实现"显式声明优先，隐式推荐兜底"，避免技能语义边界模糊（如 `database-security.md` 被同时匹配到多个智能体导致依赖膨胀）
+7. **🔴 风控层 (Risk Control Layer)**：添加了**强制**的安全与可靠性约束：幂等性校验、全局敏感词异步解耦过滤流、令牌桶限流策略，在架构（阶段 2）和 API 契约（阶段 3）级别强制执行
+8. **🔴 质量门禁 (Quality Gates)**：实现了**强制**的 CI/CD 质量检查：静态代码分析 (SonarQube)、依赖漏洞扫描 (Dependency-Check)、红队测试。DeployAgent 必须**拒绝**构建容器，如果红队测试失败
+9. **🔴 上下文瘦身协议 (Context Slimming Protocol)**：在 `/autoproject-update` 中添加了**强制**的上下文清理：废弃接口清理 + 历史讨论压缩为单行 `Context-Archived` 标签——防止因上下文膨胀导致大模型幻觉
+10. **🔴 严格的智能体权限边界**：强化了 Multi-Module 模式下的层级隔离：FrontendAgent/BackendAgent/DeployAgent 严格限制在各自域内；所有跨层变更必须经过 ProjectManagerAgent，并在执行前输出 Impact Dashboard
 
 ## 参与贡献
 
