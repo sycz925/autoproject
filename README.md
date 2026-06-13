@@ -4,6 +4,12 @@ Autoproject is a Progressive Architecture Evolution & Multi-Agent Topology Incub
 
 > 🛑 **Document Language**: All project documents (`README.md`, `AGENTS.md`, `docs/**`, `agents/**`) are generated in **your language**—the language you communicate in. Chinese users get Chinese docs. English users get English docs.
 
+> 🛑 **Runtime Heartbeat Anchor**: Every Agent output MUST start with a fixed-format heartbeat marker at Line 1 (`[Agent: <Name> | Stateful Context: ACTIVE | Lifecycle: <Phase>]`). Omission = Runtime Assertion Failure → immediate Manual Garbage Collection (context re-injection).
+
+> 🛑 **Thinking Gate Guard**: Models with Extended Thinking capabilities MUST enforce a hard boundary between internal reasoning and console output — leaking future-phase content is strictly forbidden.
+
+> 🛑 **Universal Fallback Default Protocol**: Ambiguous responses ("whatever," "up to you") trigger an automatic best-practice default selection with a `[C]` shortcut confirmation — no repetitive clarification loops.
+
 ## Quickstart
 
 Install Autoproject for your coding agent: [Claude Code](#claude-code), [Codex CLI](#codex-cli), [Codex App](#codex-app), [Gemini CLI](#gemini-cli), [OpenCode](#opencode), [Cursor](#cursor), [GitHub Copilot CLI](#github-copilot-cli).
@@ -14,6 +20,7 @@ Install Autoproject for your coding agent: [Claude Code](#claude-code), [Codex C
 
 From the moment you launch your coding agent, Autoproject does not jump straight into writing code. It steps back and guides you through 5 serial phases to crystallize your ideas:
 
+0. **Pre-Scan Before Init (MANDATORY GATE)** — Before any inquiry, scan the workspace for existing code, docs, and configs. If found, switch to **Incremental Topology Adaptation Mode** — blind reset/overwrite of user assets is ABSOLUTELY FORBIDDEN.
 1. **Domain Diagnosis & Technology Stack Selection** — Extract core pain points (concurrency, data consistency, real-time demands). Dynamically output 3 differentiated, production-oriented technology stack topology combinations, articulating the architectural trade-offs of each.
 2. **System Architecture Topology & Data Modeling** — Determine data persistence strategy (SQL vs NoSQL), multi-tier caching topology, and network contract patterns. Produce architecture documents and database Schema.
 3. **Bounded Context Delineation & API Contract Declaration** — Abstract the business into 2–3 core Bounded Contexts, defining transition logic and API contracts for each.
@@ -22,7 +29,7 @@ From the moment you launch your coding agent, Autoproject does not jump straight
 
 After each phase, Autoproject automatically produces the corresponding documents and agent configurations. You just answer questions—the docs and AI team are ready in sync.
 
-**Fallback Mechanism**: If you respond ambiguously (e.g., "whatever you think," "either is fine"), the AI outputs a single recommended default option based on best practices and requests confirmation again—no infinite looping.
+**Fallback Mechanism** *(superseded by Universal Fallback Default Protocol — see above)*: All ambiguous-response handling follows the global protocol. The AI automatically selects the best-practice default option and appends a `[C]` shortcut confirmation token — no infinite looping, no repetitive clarification.
 
 Mid-project, use `/autoproject-change` to automatically synchronize `README.md`, `AGENTS.md`, design documents, and agent configurations when requirements change, ensuring the human navigation and AI constitution are always aligned.
 
@@ -114,6 +121,7 @@ Five-phase progressive incubation, AI-driven cadence. **🛑 ABSOLUTE IRON LAW: 
 
 | Phase | Topic | Automated Deliverables | MANDATORY Constraints |
 | :--- | :--- | :--- | :--- |
+| Phase 0 | Pre-Scan: detect existing code/docs/configs | — | **🔴 Incremental Adaptation Mode**: If existing assets found, MUST integrate with them; blind overwrite is FORBIDDEN |
 | Phase 1 | Business pain points, tech stack selection | `AGENTS.md` (with PM role & basic skill index), `docs/README.md` (document index skeleton), `agents/ProjectManagerAgent.md` (lifecycle controller) | |
 | Phase 2 | Data storage, caching, topology | `docs/architecture/overview.md` (network topology, Nginx reverse proxy, container isolation), `docs/architecture/tech-stack.md`, `docs/database/SCHEMA.md` (DDL, indexes, cache eviction), `agents/ArchitectAgent.md` (dynamic skill assembly) | **🔴 Risk Control Layer**: Explicitly define idempotency verification, token bucket rate limiting, and database-level constraints in deliverables |
 | Phase 3 | Core modules, API contracts | `docs/features/[module].md` (domain model & state machine diagrams), `docs/api/[module]-api.md` (OpenAPI-compliant), `agents/FeatureAgent.md` (small) or `agents/FrontendAgent.md`+`agents/BackendAgent.md` (large) | **🔴 Risk Control Layer**: All APIs MUST declare idempotency verification, global sensitive word async filter stream, and token bucket rate limiting |
@@ -262,16 +270,19 @@ When you (the current agent) take on a task context from a human user, you MUST 
 
 ## Key Refinements & Improvements
 
-1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Fallback Default Mechanism**. When users answer "whatever," the AI now has a "default preferred option" to forcibly advance the state machine.
-2. **Refined Large-Project Management**: Upgraded `client/` / `server/` terminology to **Single-Module** and **Multi-Module** architectural auto-adaptation, explicitly assigning Admin panel frontend/backend ownership in large-project mode—preventing the AI from auto-generating a messy "AdminAgent" that pollutes clean system architecture.
-3. **Reinforced Agentic Philosophy**: Adopted more binding professional terminology (e.g., *Atomic Patch, Dual-Track Asset Convergence, Dependency Inversion Injection, Bounded Context*), activating the advanced software engineering and architectural design cognition embedded in powerful LLM training sets.
-4. **Diff Pollution Elimination**: In reverse synchronization (Command III), the **"Anti-Bloat Rule"** is forcibly imposed—displaying only localized, structured change summaries—perfectly resolving the context-explosion problem where LLMs generate hundreds of lines of full Markdown diffs.
-5. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
-6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback"—preventing skill semantic boundary ambiguity (e.g., `database-security.md` being matched to multiple agents and causing dependency bloat).
-7. **🔴 Risk Control Layer**: Added **MANDATORY** security & reliability constraints: idempotency verification, global sensitive word async filter stream, and token bucket rate limiting enforced at both architecture (Phase 2) and API contract (Phase 3) levels.
-8. **🔴 Quality Gates**: Implemented **MANDATORY** CI/CD quality checks: static code analysis (SonarQube), dependency vulnerability scanning (Dependency-Check), and red-team testing. DeployAgent MUST **REFUSE** to build containers if red-team tests fail.
-9. **🔴 Context Slimming Protocol**: Added **MANDATORY** context cleanup during `/autoproject-update`: deprecated interface cleanup + historical discussion compression into single-line `Context-Archived` tags—preventing LLM hallucination from context explosion.
-10. **🔴 Strict Agent Permission Boundaries**: Tightened layer isolation in Multi-Module mode: FrontendAgent/BACKENDAGENT/DeployAgent strictly limited to their domains; ALL cross-layer changes MUST go through ProjectManagerAgent with Impact Dashboard output BEFORE execution.
+1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Universal Fallback Default Protocol**. When users answer "whatever" or "up to you," the AI now automatically selects the best-practice default option with a `[C]` shortcut confirmation — forcibly advancing the state machine across ALL phases.
+2. **Thinking Gate Guard**: Added hard output boundary for Extended Thinking models — internal reasoning MUST NOT leak future-phase content into console output, preventing hallucination escape during deep reasoning.
+3. **Runtime Heartbeat Anchor (Context Drift Detection)**: Added mandatory low-token-cost heartbeat marker at Line 1 of every Agent output — a Runtime Assertion that detects "Lost in the Middle" and "Context Drift" in long-context interactions. Omission triggers immediate Manual Garbage Collection.
+3. **Refined Large-Project Management**: Upgraded `client/` / `server/` terminology to **Single-Module** and **Multi-Module** architectural auto-adaptation, explicitly assigning Admin panel frontend/backend ownership in large-project mode—preventing the AI from auto-generating a messy "AdminAgent" that pollutes clean system architecture.
+4. **Pre-Scan Before Init**: Added mandatory workspace pre-scan gate — detects existing code/docs/configs before initialization and switches to Incremental Topology Adaptation Mode, preventing blind asset destruction.
+5. **Reinforced Agentic Philosophy**: Adopted more binding professional terminology (e.g., *Atomic Patch, Dual-Track Asset Convergence, Dependency Inversion Injection, Bounded Context*), activating the advanced software engineering and architectural design cognition embedded in powerful LLM training sets.
+6. **Diff Pollution Elimination**: In reverse synchronization (Command III), the **"Anti-Bloat Rule"** is forcibly imposed—displaying only localized, structured change summaries—perfectly resolving the context-explosion problem where LLMs generate hundreds of lines of full Markdown diffs.
+7. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
+8. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback"—preventing skill semantic boundary ambiguity (e.g., `database-security.md` being matched to multiple agents and causing dependency bloat).
+9. **🔴 Risk Control Layer**: Added **MANDATORY** security & reliability constraints: idempotency verification, global sensitive word async filter stream, and token bucket rate limiting enforced at both architecture (Phase 2) and API contract (Phase 3) levels.
+10. **🔴 Quality Gates**: Implemented **MANDATORY** CI/CD quality checks: static code analysis (SonarQube), dependency vulnerability scanning (Dependency-Check), and red-team testing. DeployAgent MUST **REFUSE** to build containers if red-team tests fail.
+11. **🔴 Context Slimming Protocol**: Added **MANDATORY** context cleanup during `/autoproject-update`: deprecated interface cleanup + historical discussion compression into single-line `Context-Archived` tags—preventing LLM hallucination from context explosion.
+12. **🔴 Strict Agent Permission Boundaries**: Tightened layer isolation in Multi-Module mode: FrontendAgent/BackendAgent/DeployAgent strictly limited to their domains; ALL cross-layer changes MUST go through ProjectManagerAgent with Impact Dashboard output BEFORE execution.
 
 ## Contributing
 

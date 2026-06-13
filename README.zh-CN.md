@@ -4,6 +4,12 @@ Autoproject 是一个渐进式架构进化与多智能体拓扑孵化器。遵�
 
 > 🛑 **文档语言**：所有项目文档（`README.md`、`AGENTS.md`、`docs/**`、`agents/**`）均使用**你正在交流的语言**生成。中文用户得到中文文档，英文用户得到英文文档。
 
+> 🛑 **运行期心跳锚定（Runtime Heartbeat Anchor）**：每次智能体输出必须以 Line 1 固定格式心跳标记开头（`[Agent: <名称> | Stateful Context: ACTIVE | Lifecycle: <阶段>]`）。遗漏 = 运行期断言失败 → 立即手动垃圾回收（上下文重注入）。
+
+> 🛑 **思考门禁（Thinking Gate Guard）**：具备深度思考能力的模型必须在内部推理链与控制台输出之间强制执行硬边界——严禁泄露未来阶段的内容。
+
+> 🛑 **通用模糊应答降级协议（Universal Fallback Default Protocol）**：模糊应答（"随便"、"你看着办"）触发自动最佳实践默认选择，并附带 `[C]` 快捷确认符——禁止重复追问循环。
+
 ## 快速开始
 
 为你的编程智能体装上 Autoproject：[Claude Code](#claude-code)、[Codex CLI](#codex-cli)、[Codex App](#codex-app)、[Gemini CLI](#gemini-cli)、[OpenCode](#opencode)、[Cursor](#cursor)、[GitHub Copilot CLI](#github-copilot-cli)。
@@ -12,6 +18,7 @@ Autoproject 是一个渐进式架构进化与多智能体拓扑孵化器。遵�
 
 从你启动编程智能体的那一刻起，Autoproject 不会直接跳进去写代码。它会先退一步，通过 5 个串行阶段引导你把想法说清楚：
 
+0. **初始化前预扫描（强制门禁）** — 在任何提问之前，扫描工作区中既有的代码、文档和配置。若发现既有资产，立即切换至**增量拓扑适配模式**——严禁盲目重置或覆盖用户资产。
 1. **领域诊断与技术栈决策** — 提炼核心痛点（并发量、数据一致性、实时性要求），动态输出 3 套面向生产的差异化技术栈拓扑组合，明晰各方案的架构权衡（Trade-offs）
 2. **系统架构拓扑与数据建模** — 确定数据持久化策略（SQL vs NoSQL）、多级缓存拓扑、网络契约形态，产出架构文档和数据库 Schema
 3. **业务边界划定与接口契约声明** — 将业务高度抽象为 2~3 个核心限界上下文（如认证域、业务主领域、交易/数据域），逐个定义流转逻辑和 API 契约
@@ -20,7 +27,7 @@ Autoproject 是一个渐进式架构进化与多智能体拓扑孵化器。遵�
 
 每个阶段聊完后，Autoproject 在后台自动产出对应的文档和智能体配置。你只需要回答问题，文档和 AI 团队就同步就绪了。
 
-**Fallback 兜底机制**：若你应答模糊（如"你看着办"、"都可以"），AI 会基于最佳实践输出唯一推荐首选项（Default Option）并再次请求确认，禁止无限循环追问，避免死锁。
+**Fallback 兜底机制** *（已被通用模糊应答降级协议取代——见上方全局规则）*：所有模糊应答处理遵循全局协议。AI 自动选择最佳实践默认方案并附带 `[C]` 快捷确认符——禁止无限循环追问，避免死锁。
 
 项目进入中期后，使用 `/autoproject-change` 即可在需求变更时自动同步 `README.md`、`AGENTS.md`、设计文档和智能体配置，确保人类导航和 AI 宪法永远一致。
 
@@ -112,6 +119,7 @@ copilot plugin install autoproject@autoproject-marketplace
 
 | 阶段 | 对话主题 | 自动化产出 | 强制约束 (MANDATORY) |
 | :--- | :--- | :--- | :--- |
+| 阶段 0 | 预扫描：检测既有代码/文档/配置 | — | **🔴 增量适配模式**：若发现既有资产，必须与其整合；严禁盲目覆写 |
 | 阶段 1 | 业务痛点、技术栈选择 | `AGENTS.md`（含 PM 角色与基础技能索引）、`docs/README.md`（全栈文档索引骨架）、`agents/ProjectManagerAgent.md`（全生命周期总控） | |
 | 阶段 2 | 数据存储、缓存、拓扑 | `docs/architecture/overview.md`（含网络拓扑、Nginx 反向代理、容器隔离设计）、`docs/architecture/tech-stack.md`、`docs/database/SCHEMA.md`（严格定义 DDL、关键索引、缓存淘汰策略）、`agents/ArchitectAgent.md`（完成动态技能装配） | **🔴 风控层 (Risk Control Layer)**: 在交付物中必须明确定义幂等性校验、令牌桶限流策略及数据库级风控约束 |
 | 阶段 3 | 核心模块、API 契约 | `docs/features/[module].md`（业务领域模型设计与状态机转移图）、`docs/api/[module]-api.md`（符合 OpenAPI 标准的接口声明）、`agents/FeatureAgent.md`（小项目）或 `agents/FrontendAgent.md`+`agents/BackendAgent.md`（大项目） | **🔴 风控层 (Risk Control Layer)**: 所有 API 必须声明幂等性校验、全局敏感词异步解耦过滤流、令牌桶限流策略 |
@@ -264,8 +272,11 @@ Autoproject 在生成子智能体时，自动强制执行热扫描与依赖注�
 
 ## 重构亮点与改进
 
-1. **解决死锁与模糊回答**：引入了 **Fallback 兜底机制**。大模型最怕用户回答"随便"、"都可以"，现在有了基于最佳实践的"唯一推荐首选项（Default Option）"，状态机就能强制向下推进
+1. **解决死锁与模糊应答**：引入了**通用模糊应答降级协议（Universal Fallback Default Protocol）**。大模型最怕用户回答"随便"、"都可以"，现在会在所有阶段自动选择基于最佳实践的默认方案并附带 `[C]` 快捷确认符，强制推进状态机
+2. **思考门禁（Thinking Gate Guard）**：为具备深度思考能力的模型添加硬输出边界——内部推理严禁泄露未来阶段内容到控制台输出，防止深度推理时的幻觉逃逸
+3. **运行期心跳锚定（上下文失焦检测）**：在每次智能体输出的 Line 1 引入强制低 Token 成本心跳标记——一项运行期断言，用于检测长上下文交互中的"Lost in the Middle"和"Context Drift"现象。遗漏即触发立即手动垃圾回收
 2. **精细化大项目管理**：将原有的 `client/` / `server/` 术语升级为 **Single-Module** 与 **Multi-Module** 架构自适应，并明确指出大项目模式下管理后台（Admin）的前后端归属，杜绝了 AI 自动生成一个混乱的"AdminAgent"来把干净的系统架构搞脏
+3. **初始化前预扫描（Pre-Scan Before Init）**：新增强制工作区预扫描门禁——初始化前检测既有代码/文档/配置，若存在则切换至增量拓扑适配模式，防止盲目破坏用户资产
 3. **强化 Agentic 哲学**：使用了更具约束力的专业词汇（如：*原子化 Patch、双轨资产收敛、依赖倒置注入、限界上下文*），这些词汇能有效激活大模型底层训练集中的高级软件工程与架构设计认知
 4. **杜绝 Diff 污染**：在反向更新（指令三）中，强制限定了 **"Anti-Bloat（反臃肿）规则"**，只展示局部结构化变更摘要，完美解决了实际开发中大模型生成几百行 Markdown 全量对比导致上下文爆掉的问题
 5. **仲裁机制**：新增 `ProjectManagerAgent` 终审仲裁机制，解决多智能体职责重叠或用户输入模糊导致的调度歧义问题
