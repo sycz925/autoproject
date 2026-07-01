@@ -267,12 +267,14 @@ When you (the current agent) take on a task context from a human user, you MUST 
 - **Human-readable + AI-executable** — One set of assets serves both humans and AI
 - **Atomic operations, mandatory confirmation** — All changes must be previewed before execution
 - **Anti-Bloat, Anti-Pollution** — Display only essential change summaries; eliminate full Diff dumps
+- **Lean, not Negligent** — Write minimal code, but never trim security, idempotency, or data integrity
 
 ## Key Refinements & Improvements
 
 1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Universal Fallback Default Protocol**. When users answer "whatever" or "up to you," the AI now automatically selects the best-practice default option with a `[C]` shortcut confirmation — forcibly advancing the state machine across ALL phases.
 2. **Thinking Gate Guard**: Added hard output boundary for Extended Thinking models — internal reasoning MUST NOT leak future-phase content into console output, preventing hallucination escape during deep reasoning.
 3. **Runtime Heartbeat Anchor (Context Drift Detection)**: Added mandatory low-token-cost heartbeat marker at Line 1 of every Agent output — a Runtime Assertion that detects "Lost in the Middle" and "Context Drift" in long-context interactions. Omission triggers immediate Manual Garbage Collection.
+4. **Lean Senior Dev Code-Bloat Weapon (The Rungs Ladder)**: Added 5-rung cascading truncation constraint for ALL code-generating sub-agents — forces YAGNI → Stdlib → Platform → Existing Deps → Micro-Implementation before writing any application code. Includes mandatory Upgrade Path Tracking annotations (`// ponytail: ...`). Red-line exemption for security, idempotency, rate limiting, data consistency, and transaction rollback.
 3. **Refined Large-Project Management**: Upgraded `client/` / `server/` terminology to **Single-Module** and **Multi-Module** architectural auto-adaptation, explicitly assigning Admin panel frontend/backend ownership in large-project mode—preventing the AI from auto-generating a messy "AdminAgent" that pollutes clean system architecture.
 4. **Pre-Scan Before Init**: Added mandatory workspace pre-scan gate — detects existing code/docs/configs before initialization and switches to Incremental Topology Adaptation Mode, preventing blind asset destruction.
 5. **Reinforced Agentic Philosophy**: Adopted more binding professional terminology (e.g., *Atomic Patch, Dual-Track Asset Convergence, Dependency Inversion Injection, Bounded Context*), activating the advanced software engineering and architectural design cognition embedded in powerful LLM training sets.
@@ -283,6 +285,7 @@ When you (the current agent) take on a task context from a human user, you MUST 
 10. **🔴 Quality Gates**: Implemented **MANDATORY** CI/CD quality checks: static code analysis (SonarQube), dependency vulnerability scanning (Dependency-Check), and red-team testing. DeployAgent MUST **REFUSE** to build containers if red-team tests fail.
 11. **🔴 Context Slimming Protocol**: Added **MANDATORY** context cleanup during `/autoproject-update`: deprecated interface cleanup + historical discussion compression into single-line `Context-Archived` tags—preventing LLM hallucination from context explosion.
 12. **🔴 Strict Agent Permission Boundaries**: Tightened layer isolation in Multi-Module mode: FrontendAgent/BackendAgent/DeployAgent strictly limited to their domains; ALL cross-layer changes MUST go through ProjectManagerAgent with Impact Dashboard output BEFORE execution.
+13. **Lean Senior Dev Code-Bloat Weapon**: Introduced **The Rungs Ladder** — a 5-rung cascading truncation constraint (YAGNI → Stdlib → Platform → Existing Deps → Micro-Implementation) enforced on ALL code-generating sub-agents before writing application code. Mandatory `// ponytail: [...] | Upgrade Trigger: [...]` immutable annotations for lean decisions. Red-line exemption for security, idempotency, rate limiting, data consistency, and transaction rollback.
 
 ## Contributing
 

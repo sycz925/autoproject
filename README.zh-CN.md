@@ -269,12 +269,14 @@ Autoproject 在生成子智能体时，自动强制执行热扫描与依赖注�
 - **人类可读 + AI 可执行** — 同一套资产同时服务人类和 AI
 - **原子化操作，强制确认** — 所有变更必须先预览后执行
 - **反臃肿（Anti-Bloat），反污染** — 只展示必要的变更摘要，杜绝全量 Diff
+- **精益而不懈怠（Lean, not Negligent）** — 写最少的代码，但绝不裁剪安全、幂等性或数据完整性
 
 ## 重构亮点与改进
 
 1. **解决死锁与模糊应答**：引入了**通用模糊应答降级协议（Universal Fallback Default Protocol）**。大模型最怕用户回答"随便"、"都可以"，现在会在所有阶段自动选择基于最佳实践的默认方案并附带 `[C]` 快捷确认符，强制推进状态机
 2. **思考门禁（Thinking Gate Guard）**：为具备深度思考能力的模型添加硬输出边界——内部推理严禁泄露未来阶段内容到控制台输出，防止深度推理时的幻觉逃逸
 3. **运行期心跳锚定（上下文失焦检测）**：在每次智能体输出的 Line 1 引入强制低 Token 成本心跳标记——一项运行期断言，用于检测长上下文交互中的"Lost in the Middle"和"Context Drift"现象。遗漏即触发立即手动垃圾回收
+4. **精益资深开发防御机制（Lean Senior Dev Code-Bloat Weapon）**：引入**资深懒人阶梯（The Rungs Ladder）**——对所有代码生成型子智能体强制执行的 5 阶梯级联截断约束。编写应用代码前强制遍历：YAGNI → Stdlib → 平台 → 已有依赖 → 极简实现，并附带强制的升级路径溯源注释（`// ponytail: ...`）。安全、幂等性、限流、数据一致性、事务回滚作为红线绝对免于裁剪
 2. **精细化大项目管理**：将原有的 `client/` / `server/` 术语升级为 **Single-Module** 与 **Multi-Module** 架构自适应，并明确指出大项目模式下管理后台（Admin）的前后端归属，杜绝了 AI 自动生成一个混乱的"AdminAgent"来把干净的系统架构搞脏
 3. **初始化前预扫描（Pre-Scan Before Init）**：新增强制工作区预扫描门禁——初始化前检测既有代码/文档/配置，若存在则切换至增量拓扑适配模式，防止盲目破坏用户资产
 3. **强化 Agentic 哲学**：使用了更具约束力的专业词汇（如：*原子化 Patch、双轨资产收敛、依赖倒置注入、限界上下文*），这些词汇能有效激活大模型底层训练集中的高级软件工程与架构设计认知
@@ -285,6 +287,7 @@ Autoproject 在生成子智能体时，自动强制执行热扫描与依赖注�
 8. **🔴 质量门禁 (Quality Gates)**：实现了**强制**的 CI/CD 质量检查：静态代码分析 (SonarQube)、依赖漏洞扫描 (Dependency-Check)、红队测试。DeployAgent 必须**拒绝**构建容器，如果红队测试失败
 9. **🔴 上下文瘦身协议 (Context Slimming Protocol)**：在 `/autoproject-update` 中添加了**强制**的上下文清理：废弃接口清理 + 历史讨论压缩为单行 `Context-Archived` 标签——防止因上下文膨胀导致大模型幻觉
 10. **🔴 严格的智能体权限边界**：强化了 Multi-Module 模式下的层级隔离：FrontendAgent/BackendAgent/DeployAgent 严格限制在各自域内；所有跨层变更必须经过 ProjectManagerAgent，并在执行前输出 Impact Dashboard
+11. **精益资深开发防御机制（Lean Senior Dev Code-Bloat Weapon）**：引入**资深懒人阶梯（The Rungs Ladder）**——对所有代码生成型子智能体强制执行的 5 阶梯级联截断约束（YAGNI → Stdlib → 平台 → 已有依赖 → 极简实现），附带强制不可删除的 `// ponytail: [...] | Upgrade Trigger: [...]` 溯源注释。安全、幂等性、限流、数据一致性、事务回滚作为红线绝对免于裁剪。
 
 ## 参与贡献
 

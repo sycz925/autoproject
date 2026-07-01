@@ -278,6 +278,54 @@ When you (the current agent) take on a task context from a human user, you MUST 
 
 ---
 
+## Lean Senior Dev Code-Bloat Weapon (精益资深开发防御机制)
+
+**Philosophy**: *"The best code is the code you never wrote."* — Inherited from the core philosophy of [ponytail](https://github.com/DietrichGebert/ponytail). This mechanism is **MANDATORY** for ALL code-generating sub-agents (`FeatureAgent`, `BackendAgent`, `FrontendAgent`) and **SUPREME PRIORITY** over any urge to over-engineer.
+
+### The Rungs Ladder (动手前的"资深懒人阶梯"反思约束)
+
+Before `FeatureAgent`, `BackendAgent`, or `FrontendAgent` writes, refactors, or generates ANY application-layer code, the Agent MUST internally traverse the following ladder in its Chain-of-Thought — **top-down, strictly**. At the **FIRST rung that satisfies**, the Agent MUST **immediately truncate** and execute at that level. Proceeding to a deeper rung without exhausting the current one is a **VIOLATION**.
+
+| Rung | Gate | Decision |
+| :--- | :--- | :--- |
+| **1. YAGNI Speculative Trim** | Is this business/technical design speculative ("might be useful someday")? | **YES → DELETE IT. Replacement: nothing.** Do not generate code for hypothetical future needs. |
+| **2. Stdlib Language Infrastructure** | Can the runtime's standard library (Java stdlib, Node.js built-ins, ES6+ native methods, Python stdlib) fully cover this? | **YES → FORBID hand-written reimplementations.** Use native. No wrappers, no polyfills for built-ins. |
+| **3. Native Platform Resident** | Can the underlying platform solve this natively? (Browser native components, CSS features, database built-in constraints/indexes, OS/container-level utilities) | **YES → NEVER reinvent in application code.** Use the platform. |
+| **4. Existing Dependencies** | Can an ALREADY-INSTALLED dependency in the current workspace solve this? (Existing utility classes, third-party packages already in `package.json`/`go.mod`/`pom.xml`) | **YES → REUSE IT. FORBID introducing any new third-party dependency.** |
+| **5. Micro-Implementation** | Can this be done in 1 line or a minimal local snippet? | **YES → USE THE SNIPPET.** Do NOT design abstract interfaces, factories, or deep abstraction grids for a single implementation. |
+
+**🛑🛑🛑 ENFORCEMENT IRON LAW**: The Rungs Ladder is a **CASCADING TRUNCATION CONSTRAINT**. If an Agent outputs 50 lines of code for something that Rung 2 (stdlib) covers in 1 line, that Agent has committed a **Code Bloat Violation**. The Agent MUST self-audit: count the lines of code generated, trace back to the Rungs Ladder, identify the earliest satisfying rung, and REPLACE the bloated implementation with the minimal equivalent. No justification. No "but it's more readable." The ladder is absolute.
+
+### Upgrade Path Tracking (升级路径溯源注释规范)
+
+When an Agent selects a lean, minimal implementation (Rungs 1–5), it **MUST** append an irrevocable technical-debt tracking annotation adjacent to the code block. This annotation is **IMMUTABLE** — it MUST NOT be deleted during refactoring. Format:
+
+```
+// ponytail: [Explain WHY the current minimal design is sufficient for the current business scale] | Upgrade Trigger: [Specify the EXACT performance threshold / business volume / latency SLA that would trigger a refactor to a complex architecture]
+```
+
+**Concrete Examples**:
+```java
+// ponytail: In-memory ArrayList scan is sufficient for <500 items per batch | Upgrade Trigger: Migrate to Redis Cache + Sorted Set if daily active elements exceed 10,000
+```
+```typescript
+// ponytail: Single-threaded rate limiter handles <1,000 req/s on current infra | Upgrade Trigger: Migrate to distributed token bucket (Redis + Lua) when p99 latency exceeds 200ms at >5,000 req/s
+```
+
+### Lean, NOT Negligent (精益而不懈怠——防御底线)
+
+**🛑🛑🛑 THE RED LINE — ABSOLUTE EXEMPTION FROM LEAN TRIMMING**: The following categories are **STRICTLY EXEMPT** from the Rungs Ladder's trimming mechanism. These are **NON-NEGOTIABLE system integrity layers** and MUST be fully implemented regardless of lean posture:
+
+1. **Security & Auth Guardrails**: Input validation, injection prevention, authentication/authorization enforcement, secret management.
+2. **Global Idempotency Verification**: Idempotency token stores, duplicate-request detection at every state-modifying API endpoint.
+3. **Token Bucket Rate Limiting**: Per-endpoint/user/role rate limiting enforced at gateway or middleware layer.
+4. **Data Consistency Validation**: Transaction integrity checks, foreign key constraints, schema validation.
+5. **Transactional Exception Rollback**: ACID guarantees, compensating transactions, saga rollback mechanisms.
+
+**Lean trimming applies ONLY to speculative business code bloat and premature abstraction** — NEVER to the above categories. Violating this red line constitutes a **CRITICAL SECURITY INCIDENT**.
+
+---
+
 ## Key Refinements & Improvements
 
 1. **Deadlock & Ambiguous Response Resolution**: Introduced a **Fallback Default Mechanism**. LLMs struggle most when users answer "whatever"—now with a "default preferred option," the state machine can forcibly advance.
@@ -287,3 +335,4 @@ When you (the current agent) take on a task context from a human user, you MUST 
 5. **Arbitration Mechanism**: Added `ProjectManagerAgent` as the final arbitration authority, resolving multi-agent responsibility overlap and ambiguous user input dispatch ambiguity.
 6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback," preventing skill semantic boundary ambiguity.
 7. **Runtime Heartbeat Anchor (Context Drift Detection)**: Introduced a **mandatory low-token-cost heartbeat marker** at Line 1 of every Agent output — a Runtime Assertion that detects "Lost in the Middle" and "Context Drift" in long-context, high-density interactions. Omission triggers immediate Manual Garbage Collection (context re-injection), preventing silent memory pollution.
+8. **Lean Senior Dev Code-Bloat Weapon**: Introduced **The Rungs Ladder** — a 5-rung cascading truncation constraint enforced on ALL code-generating sub-agents before writing application code. Forces YAGNI → Stdlib → Platform → Existing Deps → Micro-Implementation, with mandatory Upgrade Path Tracking annotations. Red-line exemption for security, idempotency, rate limiting, data consistency, and transaction rollback.
