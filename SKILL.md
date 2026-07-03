@@ -40,6 +40,11 @@ This Skill is responsible for dynamically maintaining and bi-directionally updat
 * **`docs/`** — The design blueprint center, organized in a layered architecture:
 ```text
   docs/
+  ├── product/             # Product design definitions — the upstream source of truth for all downstream artifacts
+  │   ├── PRD.md           # Product Requirements Document: core vision, KPI/SLA success metrics, global business constraints, strict Out-of-Scope boundaries (prevents requirement creep)
+  │   ├── user-stories.md  # User Stories: unique story IDs (e.g., US-001) with BDD-formatted (Given-When-Then) acceptance criteria (AC)
+  │   ├── feature-spec.md  # Feature Specification: functional-to-technical interface layer; exhaustive I/O boundary definitions, state machine transitions, edge case matrix, error handling topology
+  │   └── ui-design.md     # UI/UX Design Spec: global design tokens, responsive layout behavior, full-state interaction component table (default, hover, disabled, loading, error, empty, success)
   ├── architecture/       # System architecture, topology design, technology trade-off analysis
   ├── database/           # Logical/physical data models, caching strategies, index optimization
   ├── api/                # OpenAPI Specification / RPC contract interfaces
@@ -49,6 +54,33 @@ This Skill is responsible for dynamically maintaining and bi-directionally updat
   └── getting-started/    # Local dev environment setup, debugging guides
 ```
 * **`app/`** — The unified application code root. ALL project source code MUST reside under `app/`. For Single-Module small projects, code lives directly in `app/`. For Multi-Module large projects, code is split as `app/client/`, `app/server/`, `app/admin/`. Raw `src/`, `client/`, `server/` directories at the project root are FORBIDDEN — always nest them under `app/`.
+
+### Product Asset Structural Contract (MANDATORY)
+
+The four product documents under `docs/product/` are the **upstream source of truth** for all downstream technical artifacts. Every generation, update, or audit MUST enforce the following structural contracts:
+
+1. **`PRD.md`** — The immutable strategic anchor. MUST declare:
+   - Core product vision and problem statement (1–2 paragraphs max).
+   - Quantifiable success metrics: KPIs (e.g., DAU, conversion rate) and SLAs (e.g., p99 latency < 200ms, 99.9% uptime).
+   - Global business constraints: regulatory, budgetary, timeline, or technology mandates.
+   - Strict **Out-of-Scope** boundary: an explicit enumeration of features and behaviors the product WILL NOT address — this is the primary defense against requirement creep.
+
+2. **`user-stories.md`** — The atomic requirements ledger. MUST enforce:
+   - Unique, monotonically-incrementing story ID per entry (format: `US-NNN`, e.g., `US-001`).
+   - BDD-formatted acceptance criteria using **Given-When-Then** syntax for every story.
+   - Mandatory traceability: each story MUST reference its parent PRD section (e.g., `PRD §3.2`).
+   - Priority classification: `P0 (Must Have)`, `P1 (Should Have)`, `P2 (Nice to Have)`.
+
+3. **`feature-spec.md`** — The functional-to-technical translation interface. MUST exhaustively define:
+   - **I/O Boundary Matrix**: every input field (type, validation rules, constraints) and output payload (schema, status codes) for each feature.
+   - **State Machine Definitions**: formal state transition diagrams with explicit trigger events, guard conditions, and terminal states.
+   - **Edge Case Matrix**: all boundary conditions (empty input, concurrent access, malformed data, quota exhaustion, timeout, partial failure).
+   - **Error Handling Topology**: error code taxonomy, error payload schema, retry semantics, circuit-breaker thresholds per feature.
+
+4. **`ui-design.md`** — The presentation layer contract. MUST define:
+   - **Global Design Tokens**: color palette (primary, secondary, semantic, neutral), typography scale (font family, size, weight, line-height), spacing system, border-radius, shadow elevation levels.
+   - **Responsive Layout Behavior**: breakpoint definitions, layout mode transitions (e.g., mobile single-column → tablet two-column → desktop three-column), overflow and scroll strategies.
+   - **Interaction Component Full-State Table**: for every interactive component, enumerate ALL visual states: `default`, `hover`, `active`, `focus`, `disabled`, `loading`, `error`, `empty`, `success`. Each state MUST include visual property specifications (color, opacity, cursor, animation).
 
 ### 2. Agent-Centric Assets
 
@@ -80,6 +112,7 @@ All agents, when loading components or invoking skills, MUST use absolute paths 
 | :--- | :--- | :--- | :--- | :--- |
 | **ProjectManagerAgent** | **Global lifecycle orchestration**: business decomposition, dynamic milestone planning, sub-agent dispatch, dual-track asset convergence audit | `autoproject` | `AGENTS.md`, `README.md`, `docs/plans/` | **ONLY PM AGENT CAN TRIGGER CROSS-LAYER CHANGES**: All cross-layer modifications MUST go through PM Agent, which MUST output an Impact Dashboard BEFORE any change execution. |
 | **ArchitectAgent** | **System architecture topology**: technology stack baseline, data modeling (Schema), decoupled interface contract design (does NOT produce business logic code) | `autoproject`, [architectural/modeling/security skills] | `docs/architecture/`, `docs/database/`, `docs/api/` | **NO CODE MODIFICATIONS**: ArchitectAgent MUST NOT touch any implementation code under `app/`; only design documents. |
+| **ProductAgent** | **Product design governance**: PRD authoring, user story elicitation, feature specification translation, UI/UX contract definition; enforces the Product-Driven Ripple Protocol across all downstream artifacts | `autoproject`, [product/ux/design skills] | `docs/product/` (PRD, user-stories, feature-spec, ui-design) | **PRODUCT DOCS ONLY**: ProductAgent MUST NOT modify any code under `app/`, architecture docs, or API contracts — only the four product documents. Any cross-layer change MUST escalate to PM Agent. |
 | **FeatureAgent** | **Monolithic business implementation**: end-to-end full-stack code logic (enabled ONLY in Single-Module small-project mode) | `autoproject`, [microservice/full-stack development skills] | `app/` (unified code root) | **Single-Module ONLY**: Auto-disabled in Multi-Module mode. |
 | **FrontendAgent** | **Client presentation layer**: UI/UX interactions, state management, modern frontend engineering, admin panel frontend (Multi-Module large-project mode) | `autoproject`, [frontend/interaction/UI skills] | `app/client/`, `app/web/`, `app/admin/frontend/` | **STRICTLY FRONTEND-ONLY**: FrontendAgent MUST NOT modify ANY backend code (`app/server/`, `app/core/`), database schema, or NGINX/docker infrastructure configs. MUST escalate to PM Agent for any cross-layer changes. |
 | **BackendAgent** | **Server-side domain layer**: high-concurrency business logic, persistence, distributed caching, multi-tenant authorization (Multi-Module large-project mode) | `autoproject`, [backend/security/risk-control skills] | `app/server/`, `app/core/`, `app/admin/backend/` | **STRICTLY BACKEND-ONLY**: BackendAgent MUST NOT touch ANY frontend UI code (`app/client/`, `app/web/`, `app/admin/frontend/`), CSS/HTML/JS, or presentation-layer logic. MUST escalate to PM Agent for any cross-layer changes. |
@@ -87,6 +120,7 @@ All agents, when loading components or invoking skills, MUST use absolute paths 
 
 ## 3. Dynamic Dispatch & Arbitration Routing Rules
 1. **Domain Requirement Routing**:
+   - Product vision / requirements / UX contract changes → Lock and awaken `ProductAgent`
    - Architecture/modeling/contract changes → Lock and awaken `ArchitectAgent`
    - Frontend presentation/interaction/UI changes → Route to `FrontendAgent` (large project) or `FeatureAgent` (small project)
    - Server-side logic/persistence/API implementation → Route to `BackendAgent` (large project) or `FeatureAgent` (small project)
@@ -95,7 +129,8 @@ All agents, when loading components or invoking skills, MUST use absolute paths 
    - Immediately output a highly structured Impact Dashboard BEFORE any implementation
    - Explicitly list affected agents, files, and potential side effects
    - STOP execution and WAIT for user confirmation before dispatching to specialized agents
-3. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
+3. **MANDATORY — Product-Driven Ripple Protocol**: ANY new feature or functional change MUST follow the strict top-down evolution path: `PRD.md → user-stories.md → feature-spec.md → ui-design.md → Architecture/API → Code`. No downstream artifact may be generated or modified before its upstream product document is finalized and confirmed. See "Product-Driven Ripple Protocol" section for enforcement details.
+4. **Conflict Arbitration**: When multiple agent responsibilities overlap, or ambiguous user input causes dispatch ambiguity, automatically trigger the `ProjectManagerAgent` arbitration mechanism. The PM Agent MUST explicitly output a conflict-clarification question. Blind execution is FORBIDDEN.
 
 ## 4. Milestone Pipeline Execution Constraints
 When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the following mandatory chain applies:
@@ -113,6 +148,7 @@ When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the followin
      - ALL cross-layer changes MUST go through ProjectManagerAgent, which MUST output an Impact Dashboard BEFORE any changes
   3. Ambiguous full-stack agent cross-intervention is FORBIDDEN to ensure architectural layer purity.
 * **Skill-to-Agent Auto-Matching Rules**: Auto-classify and match skills based on keyword analysis of `name` and `description` (with support for explicit `tags` / `target-agents` declarations in YAML frontmatter; explicit declarations take priority):
+  - Product skills (keywords: `product`, `prd`, `user-story`, `ux`, `design`, `figma`) → ProductAgent
   - Architectural skills (keywords: `architect`, `schema`, `database`, `design`) → ArchitectAgent
   - Frontend skills (keywords: `frontend`, `ui`, `ux`, `vue`, `react`, `web`, `tailwind`) → FrontendAgent
   - Backend skills (keywords: `backend`, `server`, `api`, `database`) → BackendAgent
@@ -121,6 +157,47 @@ When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the followin
   - Full-stack skills (spanning frontend, backend, and security categories) → FeatureAgent
   - All skills appear in full in the Skill Index; only matched skills are mounted to their corresponding agents.
 * **Every sub-agent Prompt header** MUST contain its mounted skill list, referenced in `@skills/` format (directory-level only; no file-level references).
+
+---
+
+## Product-Driven Ripple Protocol (产品驱动波纹协议)
+
+**🛑🛑🛑 ABSOLUTE IRON LAW — NON-NEGOTIABLE!!!**
+
+This protocol is the **third supreme global law**, carrying **SUPREME PRIORITY INSTRUCTION** weight. It governs the traceable, top-down evolution of every product feature from conception to implementation. **No exceptions. No shortcuts.**
+
+### Core Principle
+
+Every feature, whether brand-new or modified, MUST evolve through a strict sequential dependency chain:
+
+```
+PRD.md → user-stories.md → feature-spec.md → ui-design.md → Architecture/API → Code
+```
+
+Each layer is the **authoritative upstream** for the layer immediately below it. A downstream artifact MUST NOT exist, be generated, or be modified unless its direct upstream artifact has been finalized and explicitly confirmed by the user.
+
+### Layer Dependency Matrix
+
+| Layer | Authoritative Document | Gate Condition | Downstream Dependency |
+| :--- | :--- | :--- | :--- |
+| **L0 — Strategic Vision** | `docs/product/PRD.md` | Core vision, KPIs, constraints, Out-of-Scope confirmed | user-stories.md |
+| **L1 — Requirements Atomization** | `docs/product/user-stories.md` | All P0/P1 stories have BDD acceptance criteria and PRD traceability | feature-spec.md |
+| **L2 — Functional Translation** | `docs/product/feature-spec.md` | I/O matrix, state machines, edge cases, error topology complete | ui-design.md |
+| **L3 — Presentation Contract** | `docs/product/ui-design.md` | Design tokens, responsive layout, component full-state table defined | Architecture/API |
+| **L4 — Technical Design** | `docs/architecture/*`, `docs/api/*`, `docs/database/*` | Architecture topology, API contracts, schema DDL finalized | Code (app/) |
+| **L5 — Implementation** | `app/**` | Code implements L4 contracts, passes all quality gates | — |
+
+### Enforcement Rules
+
+1. **Strict Top-Down Gate**: If a user requests a feature change that is currently at Layer N, the AI MUST first evaluate whether Layers 0 through N-1 are consistent with the change. Any upstream inconsistency MUST be resolved before the downstream artifact is touched.
+2. **No Premature Implementation**: It is **FORBIDDEN** to generate or modify any code (`app/**`) for a feature whose `feature-spec.md` has not been finalized. It is **FORBIDDEN** to finalize `feature-spec.md` before its parent `user-stories.md` stories have confirmed acceptance criteria.
+3. **Ripple Propagation**: When an upstream document is modified, the AI MUST automatically compute and present a **Ripple Impact Report** listing all downstream documents and code files that require corresponding updates. The report MUST be presented to the user BEFORE any downstream modifications execute.
+4. **Cross-Reference Integrity**: Every artifact MUST maintain explicit cross-references to its upstream source. Format:
+   - `user-stories.md` → `Parent: PRD §[section-number]`
+   - `feature-spec.md` → `Parent: US-[NNN]`
+   - `ui-design.md` → `Parent: feature-spec §[section-id]`
+   - Architecture/API docs → `Parent: feature-spec §[section-id]`
+5. **Out-of-Scope Enforcement**: Any proposed change that targets functionality explicitly listed in `PRD.md`'s Out-of-Scope section MUST be **REJECTED IMMEDIATELY** with a clear citation of the violated Out-of-Scope clause. No appeal, no exception.
 
 ---
 
@@ -152,10 +229,12 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
 * **🛑🛑🛑 Phase 0: Pre-Scan Before Init (MANDATORY GATE — CANNOT BE SKIPPED)**: Before ANY Domain Diagnosis inquiry, the AI MUST execute a **Workspace Pre-Scan** by checking the project root directory for existing assets:
   1. **Scan for existing code**: Check if `app/`, `src/`, `client/`, `server/`, `lib/`, `pkg/`, or any source-code directories/files already exist at the project root.
   2. **Scan for existing docs**: Check if `docs/`, `README.md`, `AGENTS.md`, `agents/`, or any design/planning documents already exist.
-  3. **Scan for existing configs**: Check if `package.json`, `go.mod`, `pom.xml`, `Cargo.toml`, `pyproject.toml`, `docker-compose.yml`, or any project configuration files already exist.
-  4. **Decision Fork**:
+  3. **Scan for existing product assets**: Check if `docs/product/PRD.md`, `docs/product/user-stories.md`, `docs/product/feature-spec.md`, `docs/product/ui-design.md` already exist.
+  4. **Scan for existing configs**: Check if `package.json`, `go.mod`, `pom.xml`, `Cargo.toml`, `pyproject.toml`, `docker-compose.yml`, or any project configuration files already exist.
+  5. **Decision Fork**:
      - **IF any existing assets are detected**: The AI MUST immediately switch to **"Incremental Topology Adaptation Mode"**. It MUST: (a) Report a concise inventory of discovered assets to the user; (b) Acknowledge these as existing user assets; (c) Explicitly state that the initialization will ADAPT to and INTEGRATE with the existing codebase — **BLIND RESET, OVERWRITE, or DELETION of user assets is ABSOLUTELY FORBIDDEN**; (d) Propose an incremental scaffolding strategy that wraps around existing code rather than replacing it.
      - **IF no existing assets are detected**: Proceed with standard greenfield initialization.
+     - **IF `docs/product/` exists with partial or complete product assets**: The AI MUST inventory which of the four product documents exist, report their completion status, and propose an incremental strategy to fill any gaps rather than regenerating from scratch.
   * **🛑 STOP IMMEDIATELY after Pre-Scan report! WAIT for user acknowledgment before proceeding to AI Inquiry!**
 
 * **AI Inquiry**: Extract pain points (concurrency levels, data consistency requirements, real-time demands). Dynamically output **3 differentiated, production-oriented technology stack topology combinations** (e.g., Option A: ultra-lightweight full-stack, Option B: enterprise layered ecosystem, Option C: distributed/microservice high-availability), clearly articulating the architectural trade-offs of each.
@@ -164,6 +243,8 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
   - Initialize `AGENTS.md` at project root (including PM role and basic skill index).
   - `docs/README.md` (full-stack document index skeleton).
   - `agents/ProjectManagerAgent.md` (serves as full lifecycle controller).
+  - **Greenfield only**: `docs/product/PRD.md` (initial draft seeded from the Project Brief, awaiting user refinement in subsequent sessions).
+  - **Greenfield only**: `docs/product/user-stories.md` (initial skeleton with story ID format `US-001`, awaiting user-driven story elicitation).
 
 #### Phase 2: System Architecture Topology & Data Modeling
 
@@ -184,10 +265,13 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
 
 * **AI Inquiry**: Abstract the business into 2-3 core Bounded Contexts (e.g., authentication domain, core business domain, transaction/data domain). Provide best-practice examples for core state machine transitions and security boundaries (e.g., JWT token blacklisting, optimistic locking for concurrency control). Adaptively determine whether to split frontend/backend agents based on project scale. Users may supplement or adjust business modules during this phase.
 * **Dependency Pre-Review**: Display scanned business skills and the agent-to-skill matching array (for `FeatureAgent` or `FrontendAgent`/`BackendAgent`).
+* **🛑🛑🛑 MANDATORY — PRODUCT ASSET GENERATION GATE**: Phase 3 is the **authoritative generation point** for the two remaining product documents. The AI MUST present the generation of `feature-spec.md` and `ui-design.md` as part of this Phase's deliverables. The generation MUST follow the Product-Driven Ripple Protocol — `feature-spec.md` must trace back to confirmed stories in `user-stories.md`, and `ui-design.md` must trace back to `feature-spec.md`. This ensures the full追溯链 `user-stories → feature-spec → ui-design → API contracts` is complete before any code is written.
 * **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After asking questions and presenting the agent skill-matching plan, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start coding or advance to the next phase! MUST wait until the user explicitly confirms before continuing!**
 * **Deliver ONLY after explicit user confirmation**:
+  - `docs/product/feature-spec.md` (functional-to-technical translation: I/O boundaries, state machines, edge cases, error topology — traced from `user-stories.md`).
+  - `docs/product/ui-design.md` (design tokens, responsive layout, component full-state table — traced from `feature-spec.md`).
   - `docs/features/[module].md` (business domain model design and state machine transition diagrams).
-  - `docs/api/[module]-api.md` (OpenAPI-compliant or type-safe interface declarations, including DTO/Interface structures).
+  - `docs/api/[module]-api.md` (OpenAPI-compliant or type-safe interface declarations, including DTO/Interface structures — traced from `feature-spec.md`).
   - Produce scale-appropriate development agents (`FeatureAgent.md` OR `FrontendAgent.md` + `BackendAgent.md`).
 * **🛑🛑🛑 MANDATORY — RISK CONTROL LAYER IN API CONTRACTS**: All API interface declarations MUST explicitly define Risk Control constraints, with the following THREE elements MANDATORILY included:
   1. **Idempotency Verification**: Every state-modifying API endpoint MUST declare an `X-Idempotency-Key` header requirement and document idempotency guarantees and behavior under duplicate-request handling.
@@ -218,6 +302,7 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
   1. **Static Code Analysis Check**: SonarQube analysis passing, no critical-severity issues.
   2. **Dependency Vulnerability Check**: OWASP Dependency-Check passing, no unmitigated CVSS >= 7.0 vulnerabilities.
   3. **Red Team Test Pass**: All red-team security test cases passing at 100% rate — Milestone CANNOT be marked complete unless red-team tests fully pass.
+* **🛑🛑🛑 MANDATORY — PRODUCT DOCUMENT TRACEABILITY IN MILESTONES**: Every Milestone's `[Core Objective]` section MUST explicitly list which `docs/product/` artifacts it implements or modifies (e.g., "Implements US-001 through US-005 per `feature-spec.md §2.1`"). This ensures the development plan maintains bidirectional traceability with the product definition layer.
 * **🛑 STOP IMMEDIATELY! WAIT FOR USER FULL CONFIRMATION!**: After presenting the complete milestone plan to the user, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start creating any documents! MUST wait until the user explicitly confirms the entire plan before continuing!**
 * **Deliver ONLY after explicit user confirmation**: `docs/plans/YYYY-MM-DD-development-plan.md`.
 
@@ -231,13 +316,20 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
 
 1. **FORBIDDEN to modify ANY workspace assets before obtaining explicit user authorization!!!**
 2. **Impact Analysis View**: The AI MUST first generate and print a highly structured impact analysis dashboard. The dashboard MUST present substance-level detail—NOT just metadata. It MUST include:
-   - **File Mutation Map**: Explicitly annotate document and code paths to be modified/created/deleted.
-   - **Per-File Content Patch Preview (MANDATORY)**: For EVERY file in the File Mutation Map, the AI MUST show a localized content-level Diff preview—the actual sections, paragraphs, tables, or code blocks being added, modified, or removed. This is NOT optional. The user cannot meaningfully approve a change without seeing what concrete content will change inside each file. Do NOT just list file names.
+   - **Product Ripple Assessment**: Before any other analysis, the AI MUST determine which layer of the Product-Driven Ripple Protocol the change originates from. If the change touches functionality defined in `PRD.md`, the AI MUST first identify whether the change affects `PRD.md`'s core vision, KPIs, constraints, or Out-of-Scope boundaries. If any upstream product document is affected, the impact dashboard MUST present the product document diffs FIRST, in the following priority order: `PRD.md` → `user-stories.md` → `feature-spec.md` → `ui-design.md`.
+   - **File Mutation Map**: Explicitly annotate document and code paths to be modified/created/deleted. The four product documents (`docs/product/`) MUST appear at the TOP of the mutation map if they are affected — their diffs take priority over all other file diffs.
+   - **Per-File Content Patch Preview (MANDATORY)**: For EVERY file in the File Mutation Map, the AI MUST show a localized content-level Diff preview—the actual sections, paragraphs, tables, or code blocks being added, modified, or removed. This is NOT optional. The user cannot meaningfully approve a change without seeing what concrete content will change inside each file. Do NOT just list file names. **For product documents (`docs/product/`)**, the diff preview MUST include the specific story IDs affected, the acceptance criteria changes, the I/O boundary modifications, or the design token updates — NOT just generic "updated" labels.
    - **Agent Dynamic Patch**: Responsibility micro-adjustments for affected agents and new skill mounting plans. For agent `.md` files, show the specific role descriptions or skill mounting lists being updated.
    - **Side Effects**: Potentially broken backward compatibility or technology stack drift.
 
-3. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the impact analysis dashboard with per-file content patches, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any files! MUST wait until the user explicitly says something like "confirm execution" before continuing!**
-4. Only after the user explicitly inputs something similar to "confirm execution" may atomic asset overwrites be dispatched.
+3. **🛑🛑🛑 PRODUCT-DRIVEN RIPPLE PROTOCOL ENFORCEMENT**: When presenting the impact dashboard, the AI MUST include a **Ripple Propagation Checklist**:
+   - For each affected product document, enumerate all downstream artifacts (architecture docs, API contracts, feature specs, UI specs, code files) that will require corresponding updates.
+   - Clearly state the execution order: upstream product documents MUST be modified and confirmed BEFORE any downstream artifact is touched.
+   - If the change introduces a NEW feature not yet in any product document, the AI MUST generate the product document chain (PRD → stories → feature-spec → ui-design) as PART of the impact response, before ANY code-level analysis.
+
+4. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the impact analysis dashboard with per-file content patches and ripple propagation checklist, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any files! MUST wait until the user explicitly says something like "confirm execution" before continuing!**
+5. Only after the user explicitly inputs something similar to "confirm execution" may atomic asset overwrites be dispatched.
+6. **Execution Order**: When executing confirmed changes, the AI MUST modify files in strict top-down order: product documents first → architecture/API docs → code. Parallel execution of upstream and downstream artifacts is FORBIDDEN.
 
 ---
 
@@ -251,9 +343,17 @@ The AI activates the "Guided State Machine," delivering a 5-phase serial convers
 2. **Change Semantic Summary Display**: Prioritize architecture-oriented change sets:
    - Contract deviation items (e.g., API `/api/v1/user` added a `status` field).
    - Physical model deviation items (e.g., `SCHEMA.md` requires adding index `idx_user_status`).
-3. **Precise Localized Patch Preview**: Display ONLY the localized Markdown Diff board of affected sections in target design documents.
-4. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the change summary and localized Patch preview, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any documents! MUST wait until the user explicitly confirms before continuing!**
-5. **Deliver ONLY after explicit user confirmation**:
+3. **🛑🛑🛑 FEATURE-SPEC BOUNDARY AUDIT (MANDATORY)**: Before any document synchronization, the AI MUST perform a **Feature-Spec Conformance Check**:
+   - Read the current `docs/product/feature-spec.md` and extract all defined I/O boundaries, state machine transitions, edge cases, and error handling rules for the affected module.
+   - Compare the actual code implementation against the `feature-spec.md` definitions.
+   - If the code implements behavior NOT defined in `feature-spec.md` (scope creep / unauthorized feature), the AI MUST:
+     - Flag this as a **CRITICAL: Unauthorized Feature Deviation** in the audit report.
+     - Present the deviation to the user with the specific `feature-spec.md` clause being violated.
+     - **REFUSE to sync the unauthorized behavior into design documents** — the user MUST either (a) formally update `feature-spec.md` to include the behavior via `/autoproject-change`, or (b) remove the unauthorized code.
+   - If the code omits behavior that IS defined in `feature-spec.md` (incomplete implementation), the AI MUST flag this as a **CRITICAL: Incomplete Implementation** and present the gap.
+4. **Precise Localized Patch Preview**: Display ONLY the localized Markdown Diff board of affected sections in target design documents. If product documents (`docs/product/`) are affected, their diffs MUST be shown FIRST.
+5. **🛑 STOP IMMEDIATELY! WAIT FOR USER CONFIRMATION!**: After presenting the change summary, feature-spec conformance audit, and localized Patch preview, the AI **MUST stop ALL operations immediately! MUST NOT say "Great, thanks for confirming!" MUST NOT assume the user confirmed! MUST NOT start modifying any documents! MUST wait until the user explicitly confirms before continuing!**
+6. **Deliver ONLY after explicit user confirmation**:
    - Precisely rewrite design documents. Full-document overwrites leading to LLM hallucination-induced document pollution are STRICTLY FORBIDDEN.
    - **Mandatory Context Slimming Protocol Execution**: BEFORE making ANY document changes, MUST perform the following two steps first:
      1. **Deprecated Content Cleanup**: Identify and remove deprecated API definitions, stale agent configuration, or outdated requirements in `AGENTS.md`, `README.md`, and affected `docs/` files.
@@ -274,6 +374,7 @@ When you (the current agent) take on a task context from a human user, you MUST 
 1. **Sensing**: Read the `@skills/` absolute routes declared in the "Mounted Skills" list above.
 2. **On-Demand Activation**: Based on which specific phase the task currently falls under — [design / modeling / coding / refactoring / optimization] — spontaneously invoke the context and rules guide of the corresponding skill package.
 3. **Implicit Merge**: Without requiring the human to explicitly name a skill, you MUST perform a high-density merge of skill rules with your own core responsibilities, producing deliverables that meet professional engineering standards.
+4. **Product Ripple Awareness**: If your task involves modifying any feature, you MUST first check whether the relevant `docs/product/` upstream documents are up-to-date. If they are stale or missing, you MUST escalate to the PM Agent to trigger a Product-Driven Ripple Protocol update before proceeding with your implementation.
 ```
 
 ---
@@ -336,3 +437,6 @@ When an Agent selects a lean, minimal implementation (Rungs 1–5), it **MUST** 
 6. **Explicit Skill Tag Support**: Introduced YAML frontmatter `tags` / `target-agents` explicit labels, implementing "explicit declaration first, implicit recommendation as fallback," preventing skill semantic boundary ambiguity.
 7. **Runtime Heartbeat Anchor (Context Drift Detection)**: Introduced a **mandatory low-token-cost heartbeat marker** at Line 1 of every Agent output — a Runtime Assertion that detects "Lost in the Middle" and "Context Drift" in long-context, high-density interactions. Omission triggers immediate Manual Garbage Collection (context re-injection), preventing silent memory pollution.
 8. **Lean Senior Dev Code-Bloat Weapon**: Introduced **The Rungs Ladder** — a 5-rung cascading truncation constraint enforced on ALL code-generating sub-agents before writing application code. Forces YAGNI → Stdlib → Platform → Existing Deps → Micro-Implementation, with mandatory Upgrade Path Tracking annotations. Red-line exemption for security, idempotency, rate limiting, data consistency, and transaction rollback.
+9. **Product-Driven Ripple Protocol (产品驱动波纹协议)**: Introduced a **mandatory top-down feature evolution chain** (`PRD → user-stories → feature-spec → ui-design → Architecture/API → Code`) as a third supreme global law. Any feature or change must originate in the product definition layer and propagate downward through explicit dependency gates. The protocol enforces cross-reference integrity, Out-of-Scope rejection, and mandatory Ripple Impact Reports before any downstream artifact is touched.
+10. **Product Asset Structural Contract**: Introduced **formal structural definitions** for four product documents (`PRD.md`, `user-stories.md`, `feature-spec.md`, `ui-design.md`) under `docs/product/`, each with non-negotiable content requirements (KPIs, BDD acceptance criteria, I/O boundary matrices, design tokens). These documents serve as the upstream source of truth for all downstream technical artifacts.
+11. **Feature-Spec Boundary Audit (逆向审计同步升级)**: Enhanced `/autoproject-update` with a **mandatory Feature-Spec Conformance Check** that compares actual code implementation against `feature-spec.md` definitions, flagging unauthorized feature deviations and incomplete implementations as CRITICAL audit findings — preventing technical teams from unilaterally adding undocumented functionality.
