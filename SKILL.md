@@ -137,6 +137,13 @@ When executing against `docs/plans/YYYY-MM-DD-development-plan.md`, the followin
 1. **Pre-check**: Read the current milestone's `[Responsible Agent]` and `[Available Skills]`.
 2. **Execution**: Activate mounted skills for localized domain coding. Cross-milestone, non-atomic delivery is FORBIDDEN.
 3. **Post-check**: Validate deliverables and test baselines. Update dual-track assets before requesting user authorization to unlock the next milestone.
+
+## 5. Temporary Scripts & Logs Directory Convention
+All agents MUST enforce the following filesystem constraints when creating any files:
+- **MANDATORY — Project-Root Path Constraint**: ALL files (including but not limited to debug scripts, temporary files, logs, screenshots, scan reports, and any other artifacts) MUST be created within the project root directory (`tmp/`, `logs/`, or the corresponding module directory). Creating files OUTSIDE the project root (e.g., `/tmp`, `/var/folders/...`, `$TMPDIR`, system temp directories) is **STRICTLY FORBIDDEN**. Every agent MUST verify the target path resides under the project root before executing any file-write operation.
+- **`tmp/` (project root)**: One-off debug/scan/fix scripts (e.g., `scan*_tmp.py`, `fix_*.py`). This directory is already in `.gitignore` and MUST NOT be committed to version control.
+- **`logs/` (project root)**: Service runtime log output directory. This directory is already in `.gitignore`.
+- **Post-use archival**: One-off scripts MUST be archived to `tmp/` immediately after use. Scattering scripts at the project root or under `scripts/` is PROHIBITED.
 ```
 
 * **Topology-Following Updates**: The agent role table converges progressively through `/autoproject-init` and receives atomic patch updates during `/autoproject-change`.
